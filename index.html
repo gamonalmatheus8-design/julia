@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estudos Julia — Plataforma de Estudos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-body: #f8fafc;
+      --card-bg: #ffffff;
+      --box-bg: #f1f5f9;
+      --sub-bg: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent: #e11d48;
+      --success: #22c55e;
+      --pism: #14b8a6;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --input-border: #cbd5e1;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+    }
+
+    body.dark-mode {
+      --bg-body: #0a0a0b;
+      --card-bg: #141415;
+      --box-bg: #1e1e20;
+      --sub-bg: #27272a;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --accent: #f43f5e;
+      --success: #4ade80;
+      --pism: #2dd4bf;
+      --text-main: #f8fafc;
+      --text-muted: #a1a1aa;
+      --border-color: #27272a;
+      --input-border: #3f3f46;
+      --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+    }
+
+    body.zen-mode {
+      background: #000 !important;
+      --text-main: #fff;
+    }
+    body.zen-mode .hide-in-zen { display: none !important; }
+    body.zen-mode .app-container {
+      background: transparent; box-shadow: none; border: none; max-width: 100vw; height: 100vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0;
+    }
+    body.zen-mode .timer-display { font-size: 8rem; color: #fff; text-shadow: 0 0 40px rgba(99, 102, 241, 0.4); }
+
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.2s ease, border-color 0.2s ease; margin: 0; padding: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    }
+
+    body {
+      background-color: var(--bg-body);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 32px 16px;
+      color: var(--text-main);
+    }
+
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    .app-container {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 520px;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Cabeçalho */
+    .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+    .header-title { display: flex; align-items: center; gap: 8px; font-size: 1.25rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
+    .header-subtitle { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; margin-top: 2px; margin-left: 26px; }
+    .btn-icon { background: var(--box-bg); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .btn-icon:hover { background: var(--sub-bg); transform: translateY(-1px); }
+
+    /* Frase do dia */
+    .quote-box { text-align: center; font-size: 0.78rem; font-style: italic; color: var(--text-muted); padding: 14px 6px 4px; margin-bottom: 4px; }
+
+    /* Banner de contagem regressiva */
+    .exam-banner { margin: 14px 0; }
+    .exam-banner-active { background: linear-gradient(135deg, var(--primary), #7c3aed); color: #fff; padding: 14px 16px; border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 600; cursor: pointer; text-align: center; box-shadow: var(--shadow-sm); line-height: 1.5; }
+    .exam-banner-active strong { font-size: 1.35rem; }
+    .exam-banner-empty { background: var(--box-bg); border: 1px dashed var(--input-border); padding: 12px 14px; border-radius: var(--radius-md); font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; text-align: center; }
+
+    /* Revisões pendentes */
+    .review-banner { display: none; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 16px; }
+    .review-title { font-size: 0.78rem; font-weight: 700; margin-bottom: 8px; color: var(--text-main); }
+    .review-item { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 0.82rem; cursor: pointer; color: var(--text-main); }
+    .review-item input { width: 15px; height: 15px; accent-color: #f59e0b; cursor: pointer; }
+    .review-item span { border-left: 3px solid; padding-left: 8px; }
+
+    /* Gamificação / Status */
+    .status-bar { display: flex; gap: 16px; margin-bottom: 16px; }
+    .status-card { flex: 1; background: var(--box-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: center; }
+
+    .level-header { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 8px; }
+    .xp-bar { background: var(--border-color); height: 6px; border-radius: 6px; overflow: hidden; }
+    .xp-fill { background: var(--primary); height: 100%; width: 0%; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    .streak-container { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+    .streak-number { font-size: 1.5rem; font-weight: 800; color: #f59e0b; display: flex; align-items: center; gap: 4px; line-height: 1; margin-bottom: 4px; }
+    .streak-label { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+    .streak-best { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Meta diária */
+    .goal-row { margin-bottom: 20px; }
+    .goal-text { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .goal-bar-track { background: var(--border-color); height: 8px; border-radius: 8px; overflow: hidden; }
+    .goal-bar-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.6s ease; border-radius: 8px; }
+
+    /* Controles de Foco */
+    .focus-group { display: flex; gap: 8px; margin-bottom: 16px; }
+    .focus-btn { flex: 1; background: var(--box-bg); border: 1px solid var(--border-color); color: var(--text-muted); padding: 10px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .focus-btn.active { background: var(--text-main); color: var(--card-bg); border-color: var(--text-main); }
+
+    .mode-tabs { display: flex; flex-wrap: wrap; background: var(--box-bg); padding: 4px; border-radius: var(--radius-sm); margin-bottom: 16px; gap: 2px; }
+    .tab-btn { flex: 1; min-width: 70px; padding: 8px 4px; border: none; background: transparent; color: var(--text-muted); font-size: 0.82rem; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+    .tab-btn.active { background: var(--card-bg); color: var(--primary); box-shadow: var(--shadow-sm); }
+    .mode-tabs.small { padding: 3px; margin-bottom: 0; }
+    .mode-tabs.small .tab-btn { padding: 5px; font-size: 0.72rem; min-width: 50px; }
+
+    /* Simulado */
+    .simulado-config { display: none; flex-direction: column; gap: 10px; margin-bottom: 16px; background: var(--box-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; }
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .preset-btn { flex: 1; min-width: 130px; padding: 9px 6px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 0.74rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .preset-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .preset-note { font-size: 0.68rem; color: var(--text-muted); line-height: 1.4; }
+
+    /* Input da Matéria */
+    .input-group { display: flex; gap: 12px; margin-bottom: 10px; }
+    .color-picker { width: 42px; height: 42px; padding: 0; border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; background: transparent; overflow: hidden; flex-shrink: 0; }
+    .color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-picker::-webkit-color-swatch { border: none; border-radius: var(--radius-sm); }
+    .text-input { flex: 1; background: var(--box-bg); border: 1px solid var(--border-color); color: var(--text-main); padding: 0 16px; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 500; outline: none; transition: border-color 0.2s, box-shadow 0.2s; height: 42px; }
+    .text-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+
+    /* Chips de matéria */
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--box-bg); color: var(--text-muted); font-size: 0.73rem; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.15s; }
+    .chip:hover { border-color: var(--primary); }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Nota + revisão */
+    .session-extra-row { display: flex; gap: 8px; margin-bottom: 20px; }
+    .session-extra-row .text-input { font-size: 0.82rem; }
+    .review-select { background: var(--box-bg); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-sm); padding: 0 8px; font-size: 0.78rem; outline: none; height: 42px; flex-shrink: 0; width: 108px; }
+
+    /* Timer Area */
+    .timer-container { text-align: center; margin-bottom: 24px; }
+    .timer-display { font-size: 4.5rem; font-weight: 800; color: var(--text-main); letter-spacing: -2px; font-variant-numeric: tabular-nums; line-height: 1; }
+    .timer-sub { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-top: 4px; min-height: 1em; }
+
+    /* Controles Principais */
+    .primary-controls { display: flex; gap: 12px; margin-bottom: 16px; }
+    .btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; border: none; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--box-bg); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-secondary:hover { background: var(--sub-bg); }
+    .btn-success { background: var(--text-main); color: var(--bg-body); width: 100%; margin-bottom: 24px; }
+    .btn-success:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+
+    /* Acordeões */
+    .section-details { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 16px; overflow: hidden; }
+    .section-summary { padding: 16px; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; list-style: none; user-select: none; }
+    .section-summary::-webkit-details-marker { display: none; }
+    .section-summary i { color: var(--text-muted); transition: transform 0.3s ease; }
+    .section-details[open] .section-summary i.chevron { transform: rotate(180deg); }
+    .section-content { padding: 0 16px 16px; border-top: 1px solid var(--border-color); margin-top: 4px; display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+    .section-subtitle { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); margin-top: 4px; }
+    .section-divider { border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 4px; }
+
+    .config-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-main); gap: 8px; }
+    .config-row label { flex: 1; }
+    .select-input, .num-input { background: var(--box-bg); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 6px; padding: 6px 10px; font-size: 0.85rem; outline: none; }
+    .num-input { width: 70px; }
+
+    .ambient-grid { display: flex; gap: 8px; margin-top: 8px; }
+    .amb-btn { flex: 1; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; background: var(--box-bg); color: var(--text-muted); display: flex; justify-content: center; transition: all 0.2s; }
+    .amb-btn.active { background: var(--text-main); color: var(--bg-body); border-color: var(--text-main); }
+
+    .backup-row { display: flex; gap: 8px; }
+    .backup-row .btn { padding: 10px; font-size: 0.78rem; }
+
+    /* Tarefas */
+    .todo-input-group { display: flex; gap: 8px; margin-top: 8px; }
+    .todo-list { list-style: none; max-height: 180px; overflow-y: auto; margin-top: 8px; }
+    .todo-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 0.85rem; }
+    .todo-item:last-child { border-bottom: none; }
+    .todo-item.done .todo-text { text-decoration: line-through; color: var(--text-muted); }
+    .todo-checkbox { cursor: pointer; width: 16px; height: 16px; accent-color: var(--primary); }
+    .todo-empty { font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 8px 0; }
+
+    /* Estatísticas */
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    .stat-box { background: var(--box-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px 6px; text-align: center; }
+    .stat-value { font-size: 1rem; font-weight: 800; color: var(--text-main); }
+    .stat-label { font-size: 0.6rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 3px; letter-spacing: 0.2px; }
+
+    .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .chart-container { background: var(--box-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px; }
+    .chart-title { font-size: 0.85rem; font-weight: 700; }
+    .chart-empty { display: none; font-size: 0.78rem; color: var(--text-muted); text-align: center; padding: 30px 10px; }
+
+    /* Histórico */
+    .history-header { display: flex; justify-content: space-between; align-items: center; margin: 24px 0 12px; font-size: 0.95rem; font-weight: 700; }
+    .btn-ghost { background: transparent; border: none; color: var(--primary); font-size: 0.8rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .btn-ghost:hover { text-decoration: underline; }
+
+    .history-list { list-style: none; max-height: 260px; overflow-y: auto; }
+    .history-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px; background: var(--box-bg); border-radius: var(--radius-md); margin-bottom: 8px; border: 1px solid var(--border-color); border-left-width: 4px; }
+    .h-title { font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; }
+    .badge-enem { background: rgba(79, 70, 229, 0.15); color: var(--primary); }
+    .badge-pism { background: rgba(20, 184, 166, 0.18); color: var(--pism); }
+    .h-details { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+    .h-note { font-size: 0.72rem; color: var(--text-muted); margin-top: 5px; font-style: italic; }
+    .btn-del { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; border-radius: 4px; transition: 0.2s; flex-shrink: 0; }
+    .btn-del:hover { color: var(--accent); background: rgba(225, 29, 72, 0.1); }
+    .empty-state { font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 20px 10px; }
+
+    #exitZenBtn { display: none; position: fixed; top: 24px; right: 24px; z-index: 999; padding: 12px 24px; border-radius: var(--radius-sm); background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color); font-weight: 600; font-size: 0.85rem; cursor: pointer; box-shadow: var(--shadow-lg); }
+
+    @media (max-width: 400px) {
+      .app-container { padding: 20px; }
+      .timer-display { font-size: 3.6rem; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+      .tab-btn { font-size: 0.72rem; }
+    }
+  
+
+/* ===== Central de Estudos Pro ===== */
+.feature-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}.feature-nav button{padding:10px 6px;border:1px solid var(--border-color);background:var(--box-bg);color:var(--text-main);border-radius:10px;font-size:.72rem;font-weight:700;cursor:pointer}.feature-nav button:hover{border-color:var(--primary);color:var(--primary)}
+.feature-section{background:var(--card-bg);border:1px solid var(--border-color);border-radius:16px;margin-bottom:14px;overflow:hidden}.feature-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.9rem}.feature-head span{color:var(--text-muted);font-size:.68rem;font-weight:600}.feature-body{padding:0 16px 16px;border-top:1px solid var(--border-color)}
+.feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}.feature-card{background:var(--box-bg);border:1px solid var(--border-color);border-radius:12px;padding:12px}.feature-card h4{font-size:.8rem;margin-bottom:5px}.feature-card p{font-size:.7rem;color:var(--text-muted);line-height:1.45}.feature-btn{margin-top:8px;width:100%;padding:9px;border:0;border-radius:8px;background:var(--primary);color:#fff;font-weight:700;font-size:.72rem;cursor:pointer}.feature-btn.secondary{background:var(--card-bg);color:var(--text-main);border:1px solid var(--border-color)}
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{background:var(--box-bg);border:1px solid var(--border-color);border-radius:10px;padding:10px;text-align:center}.metric strong{display:block;font-size:1rem}.metric small{font-size:.6rem;color:var(--text-muted)}
+.progress-track{height:7px;background:var(--border-color);border-radius:8px;overflow:hidden;margin-top:7px}.progress-fill{height:100%;background:var(--primary);border-radius:8px}.weak-list,.plan-list,.achievement-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}.data-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 10px;background:var(--box-bg);border:1px solid var(--border-color);border-radius:9px;font-size:.72rem}.data-row .muted{color:var(--text-muted)}
+.question-box{margin-top:12px}.question-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.qbadge{padding:3px 7px;border-radius:999px;background:var(--sub-bg);font-size:.62rem;font-weight:800;color:var(--text-muted)}.question-title{font-size:.86rem;font-weight:800;line-height:1.45;margin-bottom:10px}.option{display:block;width:100%;text-align:left;padding:10px;margin:6px 0;border:1px solid var(--border-color);background:var(--box-bg);color:var(--text-main);border-radius:9px;cursor:pointer;font-size:.74rem}.option:hover{border-color:var(--primary)}.option.correct{border-color:var(--success);background:rgba(34,197,94,.12)}.option.wrong{border-color:var(--accent);background:rgba(225,29,72,.10)}.explanation{margin-top:9px;padding:10px;border-radius:9px;background:rgba(79,70,229,.08);font-size:.7rem;line-height:1.45;color:var(--text-main)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.filters select,.filters input,.feature-body textarea{width:100%;background:var(--box-bg);border:1px solid var(--border-color);color:var(--text-main);border-radius:8px;padding:9px;font-size:.72rem;outline:none}.feature-body textarea{min-height:170px;resize:vertical;line-height:1.5}.feature-inline{display:flex;gap:8px;align-items:center;margin-top:10px}.feature-inline>*{flex:1}.mini-btn{padding:9px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--box-bg);color:var(--text-main);font-weight:700;font-size:.7rem;cursor:pointer}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.cal-day{min-height:38px;padding:5px;border-radius:7px;background:var(--box-bg);border:1px solid var(--border-color);font-size:.6rem;text-align:center}.cal-day.study{border-color:var(--success);background:rgba(34,197,94,.1)}.cal-day.missed{border-color:var(--accent);background:rgba(225,29,72,.07)}.cal-head{font-size:.58rem;color:var(--text-muted);text-align:center;padding:3px}.badge-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--success);margin-right:4px}.achievement.locked{opacity:.42}.achievement-icon{font-size:1.2rem}.preexam{background:linear-gradient(135deg,rgba(79,70,229,.12),rgba(20,184,166,.10));border:1px solid rgba(79,70,229,.25)}
+@media(max-width:400px){.feature-nav{grid-template-columns:repeat(2,1fr)}.feature-grid{grid-template-columns:1fr}.metric-row{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}}
+
+  </style>
+
+<style id="commercial-visual-identity">
+:root{
+  --primary:#4f46e5;
+  --primary-strong:#4338ca;
+  --primary-soft:#eef2ff;
+  --bg:#f6f7fb;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --border:#e5e7eb;
+  --border-strong:#d1d5db;
+  --text:#111827;
+  --text-2:#374151;
+  --muted:#6b7280;
+  --success:#15803d;
+  --warning:#b45309;
+  --danger:#b91c1c;
+  --radius:14px;
+  --radius-sm:10px;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+  --shadow-md:0 8px 24px rgba(15,23,42,.07);
+}
+
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0;
+  background:var(--bg)!important;
+  color:var(--text)!important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font:inherit}
+button{letter-spacing:0}
+a{color:inherit}
+
+header,.topbar,.app-header,.navbar{
+  background:rgba(255,255,255,.94)!important;
+  border-bottom:1px solid var(--border)!important;
+  box-shadow:0 1px 0 rgba(15,23,42,.02)!important;
+  backdrop-filter:blur(12px);
+}
+
+.logo,.brand,.app-logo{
+  font-weight:750!important;
+  letter-spacing:-.025em!important;
+  color:var(--text)!important;
+}
+
+.container,.main-container,.app-container{
+  max-width:1180px!important;
+}
+
+.card,.panel,.section-card,.stat-card,.goal-card,.history-section,
+.dashboard-card,.feature-card{
+  background:var(--surface)!important;
+  border:1px solid var(--border)!important;
+  border-radius:var(--radius)!important;
+  box-shadow:var(--shadow-sm)!important;
+}
+
+.card:hover,.panel:hover,.feature-card:hover{
+  box-shadow:var(--shadow-md)!important;
+}
+
+h1,h2,h3,h4{
+  color:var(--text)!important;
+  letter-spacing:-.025em;
+}
+h1{font-weight:760!important}
+h2,h3{font-weight:700!important}
+
+p,.muted,.subtitle,.secondary-text{
+  color:var(--muted)!important;
+}
+
+.btn,.button,.btn-primary,.primary-btn{
+  border-radius:10px!important;
+  border:1px solid transparent!important;
+  font-weight:650!important;
+  min-height:40px;
+  transition:background .15s ease,border-color .15s ease,box-shadow .15s ease,transform .15s ease!important;
+}
+.btn-primary,.primary-btn{
+  background:var(--primary)!important;
+  color:#fff!important;
+  box-shadow:0 1px 2px rgba(79,70,229,.18)!important;
+}
+.btn-primary:hover,.primary-btn:hover{
+  background:var(--primary-strong)!important;
+  box-shadow:0 4px 12px rgba(79,70,229,.18)!important;
+}
+.btn-secondary,.btn-ghost,.ghost-btn{
+  background:#fff!important;
+  color:var(--text-2)!important;
+  border-color:var(--border)!important;
+}
+.btn-secondary:hover,.btn-ghost:hover,.ghost-btn:hover{
+  background:var(--surface-2)!important;
+  border-color:var(--border-strong)!important;
+}
+
+input,textarea,select,.num-input{
+  background:#fff!important;
+  border:1px solid var(--border)!important;
+  border-radius:9px!important;
+  color:var(--text)!important;
+  outline:none!important;
+  box-shadow:none!important;
+}
+input:focus,textarea:focus,select:focus,.num-input:focus{
+  border-color:#818cf8!important;
+  box-shadow:0 0 0 3px rgba(99,102,241,.12)!important;
+}
+
+.tab-btn,.chip,.mode-tabs button{
+  border-radius:9px!important;
+  font-weight:600!important;
+}
+.tab-btn.active,.mode-tabs .tab-btn.active,.chip.active{
+  background:var(--primary-soft)!important;
+  color:var(--primary-strong)!important;
+  border-color:#c7d2fe!important;
+}
+
+.progress,.progress-bar,.goal-progress{
+  border-radius:999px!important;
+}
+
+.stat-value,.big-number,.timer-display{
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.035em!important;
+}
+
+.timer-card,.timer-container{
+  border-radius:18px!important;
+  border:1px solid var(--border)!important;
+  background:var(--surface)!important;
+  box-shadow:var(--shadow-md)!important;
+}
+
+.timer-display{
+  color:var(--text)!important;
+  font-weight:720!important;
+}
+
+.exam-banner-active,.exam-banner-empty{
+  border-radius:12px!important;
+  border:1px solid #dbeafe!important;
+  background:#f8fafc!important;
+}
+
+.history-list li,.task-item,.review-item{
+  border-bottom:1px solid var(--border)!important;
+}
+
+.badge,.tag,.pill{
+  border-radius:999px!important;
+  font-size:12px!important;
+  font-weight:650!important;
+}
+
+.success,.status-success{color:var(--success)!important}
+.warning,.status-warning{color:var(--warning)!important}
+.danger,.status-danger{color:var(--danger)!important}
+
+.modal,.dialog,.dropdown,.menu{
+  border:1px solid var(--border)!important;
+  border-radius:14px!important;
+  box-shadow:0 20px 50px rgba(15,23,42,.14)!important;
+  background:#fff!important;
+}
+
+hr{border:0;border-top:1px solid var(--border)!important}
+
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:#9ca3af}
+
+@media(max-width:768px){
+  .card,.panel,.section-card,.stat-card,.goal-card,.history-section,
+  .dashboard-card,.feature-card{border-radius:12px!important}
+  body{font-size:14px!important}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    transition:none!important;
+    animation:none!important;
+  }
+}
+</style>
+
+
+<style id="premium-dashboard-style">
+/* Premium dashboard */
+.premium-dashboard{
+  max-width:1180px;
+  margin:0 auto;
+  padding:28px 24px 48px;
+}
+.premium-top{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:24px;
+  margin-bottom:24px;
+}
+.premium-eyebrow{
+  margin:0 0 7px;
+  color:#6366f1;
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.premium-title{
+  margin:0;
+  font-size:30px;
+  line-height:1.15;
+  font-weight:780;
+  letter-spacing:-.04em;
+}
+.premium-subtitle{
+  margin:8px 0 0;
+  color:#6b7280;
+  font-size:14px;
+}
+.premium-focus{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border:1px solid #e5e7eb;
+  border-radius:10px;
+  background:#fff;
+  color:#374151;
+  font-size:13px;
+  box-shadow:0 1px 2px rgba(15,23,42,.04);
+}
+.premium-focus strong{color:#111827}
+
+.premium-grid{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:16px;
+}
+.p-card{
+  grid-column:span 3;
+  background:#fff;
+  border:1px solid #e5e7eb;
+  border-radius:14px;
+  box-shadow:0 1px 2px rgba(15,23,42,.04);
+  padding:18px;
+}
+.p-card.wide{grid-column:span 8}
+.p-card.half{grid-column:span 6}
+.p-card.third{grid-column:span 4}
+.p-card.full{grid-column:1/-1}
+
+.p-kpi{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.p-kpi-label{
+  color:#6b7280;
+  font-size:12px;
+  font-weight:650;
+  margin-bottom:7px;
+}
+.p-kpi-value{
+  color:#111827;
+  font-size:27px;
+  line-height:1;
+  font-weight:780;
+  letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;
+}
+.p-kpi-meta{
+  margin-top:8px;
+  color:#6b7280;
+  font-size:12px;
+}
+.p-icon{
+  width:36px;height:36px;
+  display:grid;place-items:center;
+  border-radius:10px;
+  background:#eef2ff;
+  color:#4f46e5;
+}
+.p-icon svg{width:18px;height:18px}
+
+.p-section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:17px;
+}
+.p-section-title{
+  margin:0;
+  font-size:15px;
+  font-weight:720;
+  letter-spacing:-.015em;
+}
+.p-section-action{
+  border:0;
+  background:transparent;
+  color:#4f46e5;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.p-plan{
+  display:grid;
+  gap:10px;
+}
+.p-plan-row{
+  display:grid;
+  grid-template-columns:30px 1fr auto;
+  align-items:center;
+  gap:11px;
+  padding:11px 0;
+  border-bottom:1px solid #f0f1f3;
+}
+.p-plan-row:last-child{border-bottom:0}
+.p-check{
+  width:28px;height:28px;
+  display:grid;place-items:center;
+  border:1px solid #e5e7eb;
+  border-radius:8px;
+  color:#9ca3af;
+}
+.p-plan-main{min-width:0}
+.p-plan-name{
+  font-size:13px;
+  font-weight:680;
+  color:#111827;
+}
+.p-plan-detail{
+  margin-top:3px;
+  color:#6b7280;
+  font-size:11px;
+}
+.p-plan-time{
+  color:#6b7280;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+
+.p-progress{
+  height:7px;
+  margin-top:14px;
+  overflow:hidden;
+  background:#eef0f3;
+  border-radius:999px;
+}
+.p-progress > span{
+  display:block;
+  height:100%;
+  width:0;
+  border-radius:inherit;
+  background:#4f46e5;
+}
+
+.p-subjects{display:grid;gap:12px}
+.p-subject{
+  display:grid;
+  grid-template-columns:112px 1fr 38px;
+  align-items:center;
+  gap:10px;
+}
+.p-subject-name{
+  font-size:12px;
+  color:#374151;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.p-subject-track{
+  height:7px;
+  background:#f0f1f3;
+  border-radius:999px;
+  overflow:hidden;
+}
+.p-subject-track span{
+  display:block;height:100%;
+  background:#6366f1;
+  border-radius:inherit;
+}
+.p-subject-score{
+  text-align:right;
+  font-size:11px;
+  color:#6b7280;
+  font-variant-numeric:tabular-nums;
+}
+
+.p-alert{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:13px;
+  border:1px solid #e5e7eb;
+  border-radius:11px;
+  background:#fafafa;
+}
+.p-alert + .p-alert{margin-top:9px}
+.p-alert-dot{
+  width:8px;height:8px;
+  flex:none;
+  margin-top:5px;
+  border-radius:50%;
+  background:#6366f1;
+}
+.p-alert strong{display:block;font-size:12px;color:#111827}
+.p-alert span{display:block;margin-top:3px;font-size:11px;color:#6b7280;line-height:1.45}
+
+.p-exam{
+  padding:16px;
+  border-radius:12px;
+  background:#111827;
+  color:#fff;
+}
+.p-exam-label{
+  font-size:11px;
+  color:#9ca3af;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  font-weight:700;
+}
+.p-exam-name{
+  margin-top:7px;
+  font-size:19px;
+  font-weight:750;
+  letter-spacing:-.02em;
+}
+.p-exam-days{
+  margin-top:12px;
+  font-size:32px;
+  line-height:1;
+  font-weight:780;
+  font-variant-numeric:tabular-nums;
+}
+.p-exam-days small{
+  font-size:12px;
+  color:#9ca3af;
+  font-weight:600;
+}
+.p-exam-bar{
+  height:5px;
+  margin-top:15px;
+  background:#374151;
+  border-radius:999px;
+  overflow:hidden;
+}
+.p-exam-bar span{
+  display:block;height:100%;background:#818cf8;border-radius:inherit;width:0;
+}
+
+.p-empty{
+  padding:25px 12px;
+  text-align:center;
+  color:#9ca3af;
+  font-size:12px;
+}
+
+.p-quick{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:9px;
+}
+.p-quick button{
+  min-height:43px;
+  border:1px solid #e5e7eb;
+  background:#fff;
+  border-radius:10px;
+  color:#374151;
+  font-size:12px;
+  font-weight:650;
+  cursor:pointer;
+}
+.p-quick button:hover{
+  border-color:#c7d2fe;
+  background:#f8faff;
+  color:#4338ca;
+}
+
+.p-donut{
+  width:116px;height:116px;
+  margin:2px auto 15px;
+  border-radius:50%;
+  background:conic-gradient(#4f46e5 0deg,#4f46e5 var(--score,0deg),#eef0f3 var(--score,0deg),#eef0f3 360deg);
+  display:grid;place-items:center;
+}
+.p-donut::after{
+  content:"";
+  width:82px;height:82px;
+  border-radius:50%;
+  background:#fff;
+  grid-area:1/1;
+}
+.p-donut-value{
+  grid-area:1/1;
+  position:relative;
+  z-index:1;
+  font-size:21px;
+  font-weight:780;
+  color:#111827;
+}
+
+@media(max-width:900px){
+  .p-card,.p-card.wide,.p-card.half,.p-card.third{grid-column:span 6}
+}
+@media(max-width:620px){
+  .premium-dashboard{padding:20px 14px 36px}
+  .premium-top{align-items:flex-start;flex-direction:column}
+  .premium-title{font-size:25px}
+  .p-card,.p-card.wide,.p-card.half,.p-card.third{grid-column:1/-1}
+}
+</style>
+
+
+<script id="premium-dashboard-script">
+(function(){
+  const subjects = ['Português','Redação','Matemática','Física','Química','Biologia','História','Geografia','Inglês','Filosofia','Sociologia'];
+
+  function pLoad(key, fallback){
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch(e){ return fallback; }
+  }
+
+  function pTodayISO(){
+    const d=new Date();
+    const y=d.getFullYear();
+    const m=String(d.getMonth()+1).padStart(2,'0');
+    const day=String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function pDateMinus(days){
+    const d=new Date();
+    d.setHours(12,0,0,0);
+    d.setDate(d.getDate()-days);
+    const y=d.getFullYear();
+    const m=String(d.getMonth()+1).padStart(2,'0');
+    const day=String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function pMinutes(){
+    const history=pLoad('study_sessions',[]);
+    const today=pTodayISO();
+    const weekStart=pDateMinus(6);
+    return {
+      today:history.filter(x=>x.dateISO===today).reduce((a,x)=>a+(Number(x.minutes)||0),0),
+      week:history.filter(x=>x.dateISO>=weekStart).reduce((a,x)=>a+(Number(x.minutes)||0),0)
+    };
+  }
+
+  function pQuestionStats(){
+    const candidates=[
+      pLoad('study_questions',[]),
+      pLoad('question_history',[]),
+      pLoad('study_question_history',[])
+    ];
+    const arr=candidates.find(x=>Array.isArray(x)&&x.length)||[];
+    const correct=arr.filter(x=>x.correct===true||x.isCorrect===true||x.result==='correct'||x.answerCorrect===true).length;
+    return {total:arr.length,correct,score:arr.length?Math.round(correct/arr.length*100):0,arr};
+  }
+
+  function pSubjectStats(){
+    const sessions=pLoad('study_sessions',[]);
+    const qs=pQuestionStats().arr;
+    return subjects.map(name=>{
+      const related=qs.filter(x=>(x.subject||x.materia||'')===name);
+      let score=related.length?Math.round(related.filter(x=>x.correct===true||x.isCorrect===true||x.result==='correct'||x.answerCorrect===true).length/related.length*100):null;
+      const mins=sessions.filter(x=>x.subject===name).reduce((a,x)=>a+(Number(x.minutes)||0),0);
+      return {name,score,mins};
+    });
+  }
+
+  function pRender(){
+    const m=pMinutes(), qs=pQuestionStats(), stats=pSubjectStats();
+    const focus=window.currentFocus||localStorage.getItem('study_focus')||'ENEM';
+    const focusEl=document.getElementById('premiumFocus');
+    if(focusEl) focusEl.textContent=focus;
+
+    const today=document.getElementById('pToday');
+    const week=document.getElementById('pWeek');
+    const questions=document.getElementById('pQuestions');
+    const meta=document.getElementById('pQuestionsMeta');
+    const streak=document.getElementById('pStreak');
+
+    if(today) today.textContent=m.today<60?`${m.today}min`:`${(m.today/60).toFixed(1)}h`;
+    if(week) week.textContent=m.week<60?`${m.week}min`:`${(m.week/60).toFixed(1)}h`;
+    if(questions) questions.textContent=`${qs.score}%`;
+    if(meta) meta.textContent=qs.total?`${qs.correct} de ${qs.total} questões corretas`:'sem questões registradas';
+    if(streak) streak.textContent=localStorage.getItem('study_streak')||'0';
+
+    const avg=qs.score;
+    const donut=document.getElementById('premiumDonut');
+    const donutValue=document.getElementById('premiumDonutValue');
+    if(donut) donut.style.setProperty('--score',`${avg*3.6}deg`);
+    if(donutValue) donutValue.textContent=`${avg}%`;
+
+    const subjectBox=document.getElementById('premiumSubjects');
+    if(subjectBox){
+      const ranked=stats.slice().sort((a,b)=>(b.score??-1)-(a.score??-1));
+      const visible=ranked.filter(x=>x.score!==null).slice(0,6);
+      if(!visible.length){
+        subjectBox.innerHTML='<div class="p-empty">Responda questões para acompanhar seu desempenho.</div>';
+      }else{
+        subjectBox.innerHTML=visible.map(x=>`
+          <div class="p-subject">
+            <div class="p-subject-name">${x.name}</div>
+            <div class="p-subject-track"><span style="width:${x.score}%"></span></div>
+            <div class="p-subject-score">${x.score}%</div>
+          </div>`).join('');
+      }
+    }
+
+    const alerts=document.getElementById('premiumAlerts');
+    if(alerts){
+      const weak=stats.filter(x=>x.score!==null).sort((a,b)=>a.score-b.score).slice(0,3);
+      if(!weak.length){
+        alerts.innerHTML='<div class="p-empty">Ainda não há dados suficientes para definir prioridades.</div>';
+      }else{
+        alerts.innerHTML=weak.map(x=>`
+          <div class="p-alert">
+            <div class="p-alert-dot"></div>
+            <div><strong>${x.name}</strong><span>Aproveitamento de ${x.score}%. Inclua este conteúdo nas próximas sessões.</span></div>
+          </div>`).join('');
+      }
+    }
+
+    const reviews=pLoad('study_reviews',[]).filter(x=>!x.done).sort((a,b)=>String(a.dueISO).localeCompare(String(b.dueISO)));
+    const review=document.getElementById('premiumReview');
+    if(review){
+      if(reviews.length){
+        const r=reviews[0];
+        review.className='';
+        review.innerHTML=`<strong style="display:block;font-size:13px;color:#111827">${r.subject||'Revisão'}</strong><span style="display:block;margin-top:5px;font-size:12px;color:#6b7280">Programada para ${r.dueISO}</span>`;
+      }else{
+        review.className='p-empty';
+        review.textContent='Nenhuma revisão pendente.';
+      }
+    }
+
+    pRenderExam();
+    pRenderPlan(stats);
+    if(window.lucide) lucide.createIcons();
+  }
+
+  function pRenderExam(){
+    const dates=pLoad('study_exam_dates',{});
+    const today=new Date(); today.setHours(0,0,0,0);
+    const options=Object.entries(dates).filter(([k,v])=>v);
+    let selected=options.map(([k,v])=>({k,v,d:new Date(v+'T00:00:00')})).filter(x=>x.d>=today).sort((a,b)=>a.d-b.d)[0];
+    const name=document.getElementById('pExamName'), days=document.getElementById('pExamDays'), bar=document.getElementById('pExamBar');
+    if(!name||!days)return;
+    if(!selected){
+      name.textContent=window.currentFocus||'ENEM';
+      days.innerHTML='— <small>dias</small>';
+      if(bar)bar.style.width='0';
+      return;
+    }
+    const diff=Math.ceil((selected.d-today)/86400000);
+    name.textContent=selected.k.toUpperCase();
+    days.innerHTML=`${diff} <small>${diff===1?'dia':'dias'}</small>`;
+    if(bar)bar.style.width=`${Math.max(4,Math.min(100,100-diff/3))}%`;
+  }
+
+  function pRenderPlan(stats){
+    const box=document.getElementById('premiumPlan');
+    if(!box)return;
+    const weak=stats.filter(x=>x.score!==null).sort((a,b)=>a.score-b.score);
+    const noData=stats.filter(x=>x.score===null);
+    const plan=[
+      ...(weak.slice(0,2).map(x=>({name:x.name,detail:`Reforçar conteúdo — aproveitamento ${x.score}%`,time:'40 min'}))),
+      ...(noData.slice(0,1).map(x=>({name:x.name,detail:'Primeiro contato com a matéria',time:'30 min'}))),
+      {name:'Revisão',detail:'Retomar o conteúdo estudado recentemente',time:'20 min'}
+    ].slice(0,3);
+    box.innerHTML=plan.map(x=>`
+      <div class="p-plan-row">
+        <div class="p-check"><i data-lucide="circle"></i></div>
+        <div class="p-plan-main"><div class="p-plan-name">${x.name}</div><div class="p-plan-detail">${x.detail}</div></div>
+        <div class="p-plan-time">${x.time}</div>
+      </div>`).join('');
+  }
+
+  window.premiumRefresh=pRender;
+
+  window.premiumGeneratePlan=function(){
+    pRender();
+  };
+
+  window.premiumStartStudy=function(){
+    const btn=document.getElementById('startBtn');
+    if(btn) btn.click();
+    else window.scrollTo({top:0,behavior:'smooth'});
+  };
+  window.premiumOpenQuestions=function(){
+    const el=document.getElementById('questionsSection')||document.getElementById('questionBank')||document.querySelector('[data-section="questions"]');
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  window.premiumOpenEssay=function(){
+    const el=document.getElementById('redacaoSection')||document.getElementById('essaySection')||document.querySelector('[data-section="redacao"]');
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  window.premiumOpenSimulado=function(){
+    const el=document.getElementById('simuladoSection')||document.querySelector('[data-section="simulado"]');
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+    const simTab=document.querySelector('[onclick*="simulado"]');
+    if(simTab) simTab.click();
+  };
+
+  document.addEventListener('DOMContentLoaded',()=>{
+    const anchor=document.querySelector('main')||document.body;
+    anchor.insertAdjacentHTML('afterbegin',`
+<section class="premium-dashboard" id="premiumDashboard">
+  <div class="premium-top">
+    <div>
+      <p class="premium-eyebrow">Visão geral</p>
+      <h1 class="premium-title">Bom estudo, Julia.</h1>
+      <p class="premium-subtitle">Acompanhe sua preparação para ENEM e PISM em um só lugar.</p>
+    </div>
+    <div class="premium-focus">
+      <span>Preparação</span>
+      <strong id="premiumFocus">ENEM</strong>
+    </div>
+  </div>
+
+  <div class="premium-grid">
+    <div class="p-card">
+      <div class="p-kpi">
+        <div>
+          <div class="p-kpi-label">Hoje</div>
+          <div class="p-kpi-value" id="pToday">0min</div>
+          <div class="p-kpi-meta">tempo estudado</div>
+        </div>
+        <div class="p-icon"><i data-lucide="clock"></i></div>
+      </div>
+    </div>
+
+    <div class="p-card">
+      <div class="p-kpi">
+        <div>
+          <div class="p-kpi-label">Esta semana</div>
+          <div class="p-kpi-value" id="pWeek">0h</div>
+          <div class="p-kpi-meta">de estudo acumulado</div>
+        </div>
+        <div class="p-icon"><i data-lucide="bar-chart-3"></i></div>
+      </div>
+    </div>
+
+    <div class="p-card">
+      <div class="p-kpi">
+        <div>
+          <div class="p-kpi-label">Questões</div>
+          <div class="p-kpi-value" id="pQuestions">0%</div>
+          <div class="p-kpi-meta" id="pQuestionsMeta">sem dados ainda</div>
+        </div>
+        <div class="p-icon"><i data-lucide="target"></i></div>
+      </div>
+    </div>
+
+    <div class="p-card">
+      <div class="p-kpi">
+        <div>
+          <div class="p-kpi-label">Sequência</div>
+          <div class="p-kpi-value" id="pStreak">0</div>
+          <div class="p-kpi-meta">dias consecutivos</div>
+        </div>
+        <div class="p-icon"><i data-lucide="activity"></i></div>
+      </div>
+    </div>
+
+    <div class="p-card wide">
+      <div class="p-section-head">
+        <h2 class="p-section-title">Plano de hoje</h2>
+        <button class="p-section-action" onclick="premiumGeneratePlan()">Atualizar plano</button>
+      </div>
+      <div class="p-plan" id="premiumPlan"></div>
+    </div>
+
+    <div class="p-card third">
+      <div class="p-section-head">
+        <h2 class="p-section-title">Prova mais próxima</h2>
+      </div>
+      <div class="p-exam">
+        <div class="p-exam-label">Contagem regressiva</div>
+        <div class="p-exam-name" id="pExamName">ENEM</div>
+        <div class="p-exam-days" id="pExamDays">— <small>dias</small></div>
+        <div class="p-exam-bar"><span id="pExamBar"></span></div>
+      </div>
+    </div>
+
+    <div class="p-card half">
+      <div class="p-section-head">
+        <h2 class="p-section-title">Desempenho por matéria</h2>
+      </div>
+      <div class="p-subjects" id="premiumSubjects"></div>
+    </div>
+
+    <div class="p-card half">
+      <div class="p-section-head">
+        <h2 class="p-section-title">Atenção</h2>
+        <span class="p-kpi-meta">prioridades</span>
+      </div>
+      <div id="premiumAlerts"></div>
+    </div>
+
+    <div class="p-card third">
+      <div class="p-section-head">
+        <h2 class="p-section-title">Aproveitamento</h2>
+      </div>
+      <div class="p-donut" id="premiumDonut" style="--score:0deg">
+        <div class="p-donut-value" id="premiumDonutValue">0%</div>
+      </div>
+      <div class="p-kpi-meta" style="text-align:center">média das questões respondidas</div>
+    </div>
+
+    <div class="p-card third">
+      <div class="p-section-head">
+        <h2 class="p-section-title">Acesso rápido</h2>
+      </div>
+      <div class="p-quick">
+        <button onclick="premiumStartStudy()">Iniciar estudo</button>
+        <button onclick="premiumOpenQuestions()">Questões</button>
+        <button onclick="premiumOpenEssay()">Redação</button>
+        <button onclick="premiumOpenSimulado()">Simulado</button>
+      </div>
+    </div>
+
+    <div class="p-card third">
+      <div class="p-section-head">
+        <h2 class="p-section-title">Próxima revisão</h2>
+      </div>
+      <div id="premiumReview" class="p-empty">Nenhuma revisão pendente.</div>
+    </div>
+  </div>
+</section>
+`);
+    pRender();
+    setInterval(pRender,15000);
+  });
+})();
+</script>
+
+</head>
+<body>
+
+<button id="exitZenBtn" onclick="toggleZen()">Sair do Foco Profundo</button>
+
+<div class="app-container" id="app">
+
+  <!-- Cabeçalho -->
+  <div class="header hide-in-zen">
+    <div>
+      <div class="header-title">
+        <i data-lucide="book-open" style="color: var(--primary);"></i>
+        <span>Estudos Julia</span>
+      </div>
+      <div class="header-subtitle">Sua rotina rumo à aprovação</div>
+    </div>
+    <button class="btn-icon" onclick="toggleTheme()" title="Alternar Tema" aria-label="Alternar tema claro/escuro">
+      <i data-lucide="moon" id="themeIcon" size="18"></i>
+    </button>
+  </div>
+
+  <div class="quote-box hide-in-zen" id="dailyQuote"></div>
+
+  <!-- Contagem regressiva -->
+  <div class="exam-banner hide-in-zen" id="examBanner"></div>
+
+  <!-- Revisões pendentes -->
+  <div class="review-banner hide-in-zen" id="reviewBanner"></div>
+
+  <!-- Status / Gamificação -->
+  <div class="status-bar hide-in-zen">
+    <div class="status-card">
+      <div class="level-header">
+        <span id="levelDisplay">Nível 1</span>
+        <span id="levelTitle" style="color: var(--primary);">Calouro</span>
+      </div>
+      <div class="xp-bar"><div class="xp-fill" id="xpBar"></div></div>
+    </div>
+    <div class="streak-container">
+      <div class="streak-number">
+        <span id="streakDisplay">0</span>
+        <i data-lucide="flame" size="20"></i>
+      </div>
+      <span class="streak-label">Dias seguidos</span>
+      <span class="streak-best" id="streakBest">Recorde: 0</span>
+    </div>
+  </div>
+
+  <!-- Meta diária -->
+  <div class="goal-row hide-in-zen">
+    <div class="goal-text">
+      <span id="goalText">Meta de hoje: 0/60 min</span>
+      <span id="goalPercent">0%</span>
+    </div>
+    <div class="goal-bar-track"><div class="goal-bar-fill" id="goalBar"></div></div>
+  </div>
+
+  <!-- Controles de Foco -->
+  <div class="focus-group hide-in-zen">
+    <button class="focus-btn active" id="btnEnem" onclick="setFocus('ENEM')">ENEM</button>
+    <button class="focus-btn" id="btnPism" onclick="setFocus('PISM')">PISM</button>
+  </div>
+
+  <div class="mode-tabs hide-in-zen">
+    <button class="tab-btn active" onclick="setMode('free', event)">Cronômetro</button>
+    <button class="tab-btn" onclick="setMode('pomo', event)">Pomodoro</button>
+    <button class="tab-btn" id="btnBreak" onclick="setMode('break', event)">Pausa</button>
+    <button class="tab-btn" onclick="setMode('simulado', event)">Simulado</button>
+  </div>
+
+  <!-- Configuração do Simulado -->
+  <div class="simulado-config hide-in-zen" id="simuladoConfig">
+    <div class="preset-row">
+      <button type="button" class="preset-btn" onclick="setSimuladoPreset(330)">ENEM Dia 1 (5h30)*</button>
+      <button type="button" class="preset-btn" onclick="setSimuladoPreset(300)">ENEM Dia 2 (5h)*</button>
+      <button type="button" class="preset-btn" onclick="setSimuladoPreset(90)">Redação (1h30)</button>
+    </div>
+    <div class="config-row">
+      <label>Duração personalizada (min)</label>
+      <input type="number" id="simuladoMinutes" class="num-input" min="5" max="600" value="180" onchange="updateSimuladoFromInput()">
+    </div>
+    <div class="preset-note">*Duração oficial pode variar a cada edição — confira sempre o edital vigente.</div>
+  </div>
+
+  <!-- Input da Matéria -->
+  <div class="input-group hide-in-zen">
+    <input type="color" id="subjectColor" class="color-picker" value="#4f46e5" title="Cor da Matéria" aria-label="Cor da matéria">
+    <input type="text" id="subjectInput" class="text-input" placeholder="O que vamos focar agora?" aria-label="Matéria de estudo">
+  </div>
+  <div class="chip-row hide-in-zen" id="subjectChips"></div>
+  <div class="session-extra-row hide-in-zen">
+    <input type="text" id="sessionNote" class="text-input" placeholder="Nota da sessão (opcional)" aria-label="Nota da sessão">
+    <select id="reviewSchedule" class="review-select" aria-label="Agendar revisão">
+      <option value="0">Sem revisão</option>
+      <option value="1">Revisar amanhã</option>
+      <option value="3">Revisar em 3 dias</option>
+      <option value="7">Revisar em 7 dias</option>
+    </select>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-container">
+    <div class="timer-display" id="timerDisplay">00:00:00</div>
+    <div class="timer-sub hide-in-zen" id="timerSub"></div>
+  </div>
+
+  <!-- Botões de Ação -->
+  <div class="primary-controls">
+    <button class="btn btn-primary" id="startBtn" onclick="toggleTimer()">
+      <i data-lucide="play" size="18" id="playIcon"></i> <span id="startText">Iniciar</span>
+    </button>
+    <button class="btn btn-secondary" onclick="resetTimer()">
+      <i data-lucide="rotate-ccw" size="18"></i> Reiniciar
+    </button>
+  </div>
+  <button class="btn btn-success hide-in-zen" onclick="saveSession()">
+    <i data-lucide="check-circle" size="18"></i> Concluir Sessão
+  </button>
+
+  <!-- Acordeão: Configurações e Imersão -->
+  <details class="section-details hide-in-zen">
+    <summary class="section-summary">
+      <div style="display:flex; align-items:center; gap:8px;"><i data-lucide="settings" size="16"></i> Ajustes e Imersão</div>
+      <i data-lucide="chevron-down" size="16" class="chevron"></i>
+    </summary>
+    <div class="section-content">
+
+      <div class="section-subtitle">Ciclos de Pomodoro</div>
+      <div class="config-row">
+        <label>Duração do foco (min)</label>
+        <input type="number" id="pomoWorkInput" class="num-input" min="5" max="120" value="25" onchange="updatePomoConfig()">
+      </div>
+      <div class="config-row">
+        <label>Pausa curta (min)</label>
+        <input type="number" id="pomoShortBreakInput" class="num-input" min="1" max="60" value="5" onchange="updatePomoConfig()">
+      </div>
+      <div class="config-row">
+        <label>Pausa longa (min)</label>
+        <input type="number" id="pomoLongBreakInput" class="num-input" min="1" max="90" value="15" onchange="updatePomoConfig()">
+      </div>
+      <div class="config-row">
+        <label>Ciclos até pausa longa</label>
+        <input type="number" id="pomoCyclesInput" class="num-input" min="2" max="10" value="4" onchange="updatePomoConfig()">
+      </div>
+
+      <div class="section-divider">
+        <div class="section-subtitle" style="margin-top:0;">Metas de estudo</div>
+        <div class="config-row" style="margin-top:8px;">
+          <label>Meta diária (min)</label>
+          <input type="number" id="goalDailyInput" class="num-input" min="10" max="720" value="60" onchange="updateGoals()">
+        </div>
+        <div class="config-row" style="margin-top:8px;">
+          <label>Meta semanal (min)</label>
+          <input type="number" id="goalWeeklyInput" class="num-input" min="30" max="4000" value="300" onchange="updateGoals()">
+        </div>
+      </div>
+
+      <div class="config-row">
+        <label>Som do Alarme</label>
+        <select id="soundSelect" class="select-input" onchange="updateSound(this.value)">
+          <option value="suave">Suave (Bip)</option>
+          <option value="zen">Zen (Sino)</option>
+          <option value="alerta">Alerta</option>
+        </select>
+      </div>
+
+      <div class="section-divider">
+        <span class="section-subtitle" style="margin-top:0;">Ruído Branco / Foco</span>
+        <div class="ambient-grid">
+          <button class="amb-btn" id="btn-rain" onclick="playAmbient('rain', 'https://actions.google.com/sounds/v1/weather/rain_heavy_loud.ogg')" title="Chuva" aria-label="Som de chuva"><i data-lucide="cloud-rain" size="20"></i></button>
+          <button class="amb-btn" id="btn-fire" onclick="playAmbient('fire', 'https://actions.google.com/sounds/v1/ambiences/fire.ogg')" title="Lareira" aria-label="Som de lareira"><i data-lucide="flame" size="20"></i></button>
+          <button class="amb-btn" id="btn-cafe" onclick="playAmbient('cafe', 'https://actions.google.com/sounds/v1/ambiences/coffee_shop.ogg')" title="Cafeteria" aria-label="Som de cafeteria"><i data-lucide="coffee" size="20"></i></button>
+          <button class="amb-btn" id="btn-waves" onclick="playAmbient('waves', 'https://actions.google.com/sounds/v1/water/waves_crashing_on_rock_beach.ogg')" title="Ondas" aria-label="Som de ondas"><i data-lucide="waves" size="20"></i></button>
+        </div>
+      </div>
+
+      <div class="section-divider">
+        <span class="section-subtitle" style="margin-top:0;">Backup dos dados</span>
+        <div class="backup-row" style="margin-top:8px;">
+          <button class="btn btn-secondary" onclick="exportBackup()"><i data-lucide="download" size="15"></i> Exportar</button>
+          <button class="btn btn-secondary" onclick="triggerImport()"><i data-lucide="upload" size="15"></i> Importar</button>
+          <input type="file" id="importFileInput" accept="application/json" style="display:none" onchange="importBackup(this)">
+        </div>
+      </div>
+
+      <button class="btn btn-secondary" onclick="toggleZen()">
+        <i data-lucide="maximize" size="16"></i> Entrar em Foco Profundo
+      </button>
+
+    </div>
+  </details>
+
+  <!-- Acordeão: Tarefas -->
+  <details class="section-details hide-in-zen">
+    <summary class="section-summary">
+      <div style="display:flex; align-items:center; gap:8px;"><i data-lucide="list-todo" size="16"></i> Checklist Diário</div>
+      <i data-lucide="chevron-down" size="16" class="chevron"></i>
+    </summary>
+    <div class="section-content">
+      <div class="todo-input-group">
+        <input type="text" id="todoInput" class="text-input" placeholder="Nova tarefa..." aria-label="Nova tarefa" onkeydown="if(event.key==='Enter'){addTodo();}">
+        <button class="btn btn-secondary" style="padding: 0 16px; flex: none;" onclick="addTodo()" aria-label="Adicionar tarefa">
+          <i data-lucide="plus" size="18"></i>
+        </button>
+      </div>
+      <ul class="todo-list" id="todoList"></ul>
+    </div>
+  </details>
+
+  <!-- Estatísticas -->
+  <div class="stat-grid hide-in-zen">
+    <div class="stat-box"><div class="stat-value" id="statEnem">0h</div><div class="stat-label">Total ENEM</div></div>
+    <div class="stat-box"><div class="stat-value" id="statPism">0h</div><div class="stat-label">Total PISM</div></div>
+    <div class="stat-box"><div class="stat-value" id="statSessions">0</div><div class="stat-label">Sessões</div></div>
+    <div class="stat-box"><div class="stat-value" id="statWeekGoal">0/300</div><div class="stat-label">Meta semanal</div></div>
+  </div>
+
+  <!-- Gráfico semanal -->
+  <div class="chart-container hide-in-zen">
+    <div class="chart-title" style="margin-bottom: 12px;">Progresso da Semana</div>
+    <div style="position: relative; height: 140px; width: 100%;">
+      <canvas id="studyChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Distribuição por matéria -->
+  <div class="chart-container hide-in-zen">
+    <div class="chart-header">
+      <div class="chart-title">Distribuição por Matéria</div>
+      <div class="mode-tabs small" style="margin-bottom:0; width: auto;">
+        <button class="tab-btn active" onclick="setStatsPeriod('week', event)">Semana</button>
+        <button class="tab-btn" onclick="setStatsPeriod('month', event)">Mês</button>
+        <button class="tab-btn" onclick="setStatsPeriod('all', event)">Tudo</button>
+      </div>
+    </div>
+    <div style="position: relative; height: 190px; width: 100%;">
+      <canvas id="subjectChartCanvas"></canvas>
+    </div>
+    <div class="chart-empty" id="subjectChartEmpty">Nenhum registro neste período ainda. Conclua uma sessão para ver a distribuição aqui.</div>
+  </div>
+
+  <!-- Histórico -->
+  <div class="history-section hide-in-zen">
+    <div class="history-header">
+      <span>Sessões Recentes</span>
+      <button class="btn-ghost" onclick="generateStory()">
+        <i data-lucide="instagram" size="14"></i> Story
+      </button>
+    </div>
+    <ul class="history-list" id="historyList"></ul>
+  </div>
+
+
+
+<!-- ===== Central de Estudos Pro ===== -->
+<div class="feature-nav hide-in-zen" id="featureNav">
+  <button onclick="openFeature('questoesSection')"> Questões</button>
+  <button onclick="openFeature('planoSection')"> Plano</button>
+  <button onclick="openFeature('desempenhoSection')"> Desempenho</button>
+  <button onclick="openFeature('redacaoSection')">️ Redação</button>
+</div>
+
+<details class="feature-section hide-in-zen" id="questoesSection">
+  <summary class="feature-head"> Banco de Questões <span>ENEM + PISM</span></summary>
+  <div class="feature-body">
+    <div class="filters">
+      <select id="qExam"><option value="TODOS">Todas as provas</option><option>ENEM</option><option>PISM</option></select>
+      <select id="qSubject"><option value="TODOS">Todas as matérias</option></select>
+      <select id="qDifficulty"><option value="TODOS">Todas as dificuldades</option><option>Fácil</option><option>Médio</option><option>Difícil</option></select>
+      <select id="qTopic"><option value="TODOS">Todos os assuntos</option></select>
+    </div>
+    <div class="feature-inline"><button class="mini-btn" onclick="nextQuestion()"> Nova questão</button><span id="questionCounter" class="muted" style="font-size:.68rem;text-align:right"></span></div>
+    <div id="questionBox" class="question-box"></div>
+    <div class="metric-row"><div class="metric"><strong id="qCorrect">0</strong><small>acertos</small></div><div class="metric"><strong id="qTotal">0</strong><small>respondidas</small></div><div class="metric"><strong id="qRate">0%</strong><small>aproveitamento</small></div></div>
+  </div>
+</details>
+
+<details class="feature-section hide-in-zen" id="planoSection">
+  <summary class="feature-head"> Plano de Estudos Inteligente <span>O que estudar hoje?</span></summary>
+  <div class="feature-body">
+    <div class="feature-card preexam" style="margin-top:12px"><h4>Recomendação do dia</h4><p id="todayRecommendation">Analisando seu histórico...</p></div>
+    <div class="plan-list" id="studyPlanList"></div>
+    <button class="feature-btn" onclick="generateStudyPlan()"> Recalcular plano</button>
+  </div>
+</details>
+
+<details class="feature-section hide-in-zen" id="desempenhoSection">
+  <summary class="feature-head"> Desempenho e Pontos Fracos <span>Por matéria e assunto</span></summary>
+  <div class="feature-body">
+    <div class="metric-row"><div class="metric"><strong id="perfQuestions">0</strong><small>questões</small></div><div class="metric"><strong id="perfRate">0%</strong><small>acerto geral</small></div><div class="metric"><strong id="perfHours">0h</strong><small>estudo total</small></div></div>
+    <div class="section-subtitle" style="margin-top:14px">Matérias</div><div class="weak-list" id="subjectPerformance"></div>
+    <div class="section-subtitle" style="margin-top:14px">Pontos fracos detectados</div><div class="weak-list" id="weakTopics"></div>
+  </div>
+</details>
+
+<details class="feature-section hide-in-zen" id="simuladoSection">
+  <summary class="feature-head"> Simulados de Verdade <span>Questões + resultado</span></summary>
+  <div class="feature-body">
+    <div class="feature-grid">
+      <div class="feature-card"><h4>Simulado rápido</h4><p>10 questões misturadas para testar o desempenho.</p><button class="feature-btn" onclick="startQuizMode(10)">Começar</button></div>
+      <div class="feature-card"><h4>Simulado completo</h4><p>20 questões com resultado detalhado no final.</p><button class="feature-btn" onclick="startQuizMode(20)">Começar</button></div>
+    </div>
+    <div id="quizModeStatus" class="data-row" style="margin-top:10px;display:none"></div>
+  </div>
+</details>
+
+<details class="feature-section hide-in-zen" id="redacaoSection">
+  <summary class="feature-head">️ Central de Redação <span>Treino e histórico</span></summary>
+  <div class="feature-body">
+    <div class="feature-card" style="margin-top:12px"><h4 id="essayTheme">Tema sugerido: Tecnologia e educação no Brasil</h4><p>Escreva sua redação abaixo. O app salva o rascunho localmente e registra seu progresso.</p></div>
+    <div class="feature-inline"><input id="essayTitle" class="text-input" placeholder="Título/tema da redação"><button class="mini-btn" onclick="saveEssay()"> Salvar</button></div>
+    <textarea id="essayText" placeholder="Comece sua redação aqui..."></textarea>
+    <div class="metric-row"><div class="metric"><strong id="wordCount">0</strong><small>palavras</small></div><div class="metric"><strong id="essayChars">0</strong><small>caracteres</small></div><div class="metric"><strong id="essayCount">0</strong><small>redações</small></div></div>
+    <div class="section-subtitle" style="margin-top:14px">Checklist de revisão</div>
+    <div class="plan-list"><label class="data-row"><span> Introdução apresenta tese</span></label><label class="data-row"><span> Desenvolvimento apresenta argumentos</span></label><label class="data-row"><span> Há repertório pertinente</span></label><label class="data-row"><span> Conclusão apresenta proposta/intervenção</span></label><label class="data-row"><span> Revisei gramática e coesão</span></label></div>
+    <div class="section-subtitle" style="margin-top:14px">Histórico</div><div id="essayHistory" class="plan-list"></div>
+  </div>
+</details>
+
+<details class="feature-section hide-in-zen" id="calendarioSection">
+  <summary class="feature-head"> Calendário de Estudos <span>Consistência</span></summary>
+  <div class="feature-body"><div class="calendar-grid" id="studyCalendar"></div><div class="data-row" style="margin-top:10px"><span> Dia estudado</span><span class="muted"> Dia sem estudo</span></div></div>
+</details>
+
+<details class="feature-section hide-in-zen" id="conquistasSection">
+  <summary class="feature-head"> Conquistas <span>XP e evolução</span></summary>
+  <div class="feature-body"><div class="achievement-list" id="achievementList"></div></div>
+</details>
+
+<details class="feature-section hide-in-zen" id="preprovaSection">
+  <summary class="feature-head"> Modo Pré-Prova <span>Prioridades</span></summary>
+  <div class="feature-body"><div class="feature-card preexam" style="margin-top:12px"><h4 id="preExamTitle">Preparação para a prova</h4><p id="preExamSummary">Defina as datas do ENEM/PISM acima para receber prioridades.</p></div><div class="weak-list" id="preExamPriorities"></div></div>
+</details>
+
+<details class="feature-section hide-in-zen" id="mensagensSection">
+  <summary class="feature-head"> Mensagens Especiais <span>Motivação personalizada</span></summary>
+  <div class="feature-body"><div class="feature-card" style="margin-top:12px"><h4>Mensagem do dia</h4><p id="loveMessage"></p></div><div class="feature-inline"><input id="customMessage" class="text-input" placeholder="Adicionar uma mensagem..."/><button class="mini-btn" onclick="addCustomMessage()">Adicionar</button></div><div class="plan-list" id="customMessageList"></div></div>
+</details>
+
+</div>
+
+<script>
+  lucide.createIcons();
+
+  // ---------- Estado global ----------
+  let timer = null;
+  let seconds = 0;
+  let sessionStartSeconds = 0;
+  let isRunning = false;
+  let currentMode = 'free';
+  let currentFocus = 'ENEM';
+  let selectedSound = 'suave';
+  let pomoCycleCount = 0;
+  let myChart = null;
+  let subjectChart = null;
+  let statsPeriod = 'week';
+
+  const ambientPlayer = new Audio();
+  ambientPlayer.loop = true;
+  let currentAmbient = '';
+
+  const DEFAULT_POMO = { work: 25, shortBreak: 5, longBreak: 15, cyclesUntilLong: 4 };
+  const DEFAULT_GOALS = { daily: 60, weekly: 300 };
+
+  const SUBJECTS = ['Português', 'Redação', 'Matemática', 'Física', 'Química', 'Biologia', 'História', 'Geografia', 'Inglês', 'Filosofia', 'Sociologia'];
+  const DEFAULT_SUBJECT_COLORS = {
+    'Português': '#4f46e5', 'Redação': '#e11d48', 'Matemática': '#0ea5e9', 'Física': '#8b5cf6',
+    'Química': '#10b981', 'Biologia': '#22c55e', 'História': '#f59e0b', 'Geografia': '#14b8a6',
+    'Inglês': '#ec4899', 'Filosofia': '#6366f1', 'Sociologia': '#f97316'
+  };
+
+  const QUOTES = [
+    'Cada minuto de foco hoje é um ponto a mais na prova.',
+    'Progresso não precisa ser perfeito, precisa ser constante.',
+    'Você não está estudando para uma prova, está estudando para o futuro que quer.',
+    'Uma questão de cada vez. Um dia de cada vez.',
+    'A aprovação começa na página que você revisa hoje.',
+    'Cansaço é normal. Desistir não está no plano.',
+    'ENEM e PISM são maratonas — respeite seu ritmo, mas não pare.',
+    'Sua versão de amanhã agradece o esforço de hoje.',
+    'Constância vence intensidade sem repetição.',
+    'Errar a questão de treino é o preço de acertar na prova.',
+    'Revisar é tão importante quanto aprender pela primeira vez.',
+    'O foco de hoje é o resultado de dezembro.'
+  ];
+
+  const BACKUP_KEYS = ['study_sessions', 'study_todos', 'study_streak', 'study_best_streak', 'last_study_date',
+    'last_study_date_iso', 'study_theme', 'study_focus', 'study_sound', 'study_subject_colors', 'study_goals',
+    'study_exam_dates', 'study_reviews', 'study_pomo_config'];
+
+  // ---------- Utilitários ----------
+  function loadJSON(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function saveJSON(key, obj) { localStorage.setItem(key, JSON.stringify(obj)); }
+
+  function toISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  function todayISO() { return toISO(new Date()); }
+  function isoToDate(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
+  function addDaysISO(iso, n) { const d = isoToDate(iso); d.setDate(d.getDate() + n); return toISO(d); }
+  function daysBetweenISO(a, b) { return Math.round((isoToDate(b) - isoToDate(a)) / 86400000); }
+  function brToISO(br) {
+    if (!br) return null;
+    const parts = br.split('/').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return null;
+    const [d, m, y] = parts;
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  function fmtHours(min) { return min >= 60 ? `${(min / 60).toFixed(1)}h` : `${min}min`; }
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // ---------- Migração de dados antigos ----------
+  function migrateData() {
+    let history = loadJSON('study_sessions', []);
+    let changed = false;
+    history.forEach(item => {
+      if (!item.dateISO) {
+        const iso = brToISO(item.dateStr);
+        if (iso) { item.dateISO = iso; changed = true; }
+      }
+    });
+    if (changed) saveJSON('study_sessions', history);
+
+    if (!localStorage.getItem('last_study_date_iso')) {
+      const iso = brToISO(localStorage.getItem('last_study_date'));
+      if (iso) localStorage.setItem('last_study_date_iso', iso);
+    }
+    if (!localStorage.getItem('study_best_streak')) {
+      const streak = parseInt(localStorage.getItem('study_streak')) || 0;
+      localStorage.setItem('study_best_streak', streak);
+    }
+    if (!localStorage.getItem('study_pomo_config')) {
+      const oldBreak = parseInt(localStorage.getItem('study_break_minutes')) || 5;
+      saveJSON('study_pomo_config', { work: 25, shortBreak: oldBreak, longBreak: 15, cyclesUntilLong: 4 });
+    }
+  }
+
+  // ---------- Tema / Zen ----------
+  function toggleTheme() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    localStorage.setItem('study_theme', isDark ? 'dark' : 'light');
+    const themeIcon = document.getElementById('themeIcon');
+    themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+    lucide.createIcons();
+    updateChartTheme();
+  }
+
+  function toggleZen() {
+    document.body.classList.toggle('zen-mode');
+    const isZen = document.body.classList.contains('zen-mode');
+    document.getElementById('exitZenBtn').style.display = isZen ? 'block' : 'none';
+  }
+
+  // ---------- Sons ----------
+  function playAmbient(type, url) {
+    document.querySelectorAll('.amb-btn').forEach(b => b.classList.remove('active'));
+    if (currentAmbient === type) {
+      ambientPlayer.pause();
+      currentAmbient = '';
+    } else {
+      ambientPlayer.src = url;
+      ambientPlayer.play().catch(() => alert('Erro ao carregar som.'));
+      currentAmbient = type;
+      document.getElementById(`btn-${type}`).classList.add('active');
+    }
+  }
+
+  function playAlarm() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const playTone = (freq, dur, type = 'sine', del = 0) => {
+        setTimeout(() => {
+          const osc = ctx.createOscillator(); const gain = ctx.createGain();
+          osc.type = type; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + dur);
+        }, del);
+      };
+      if (selectedSound === 'suave') { playTone(587.33, 0.4); }
+      else if (selectedSound === 'zen') { playTone(440, 1.2); playTone(659.25, 1.5, 'sine', 200); }
+      else { playTone(880, 0.15, 'square'); playTone(880, 0.2, 'square', 200); }
+    } catch (e) {}
+  }
+  function updateSound(val) { selectedSound = val; localStorage.setItem('study_sound', val); playAlarm(); }
+
+  // ---------- Foco / Modo ----------
+  function setFocus(type) {
+    currentFocus = type;
+    localStorage.setItem('study_focus', type);
+    document.getElementById('btnEnem').classList.remove('active');
+    document.getElementById('btnPism').classList.remove('active');
+    document.getElementById(type === 'ENEM' ? 'btnEnem' : 'btnPism').classList.add('active');
+    renderExamBanner();
+    renderStatGrid();
+  }
+
+  function updateBreakLabel() {
+    const pomo = loadJSON('study_pomo_config', DEFAULT_POMO);
+    const isLong = pomoCycleCount > 0 && pomoCycleCount % pomo.cyclesUntilLong === 0;
+    document.getElementById('btnBreak').innerText = isLong ? `Pausa longa (${pomo.longBreak}m)` : `Pausa (${pomo.shortBreak}m)`;
+  }
+
+  function setMode(mode, event) {
+    if (isRunning) resetTimer();
+    currentMode = mode;
+    document.querySelectorAll('.mode-tabs:not(.small) .tab-btn').forEach(btn => btn.classList.remove('active'));
+    if (event && event.target) event.target.classList.add('active');
+    document.getElementById('simuladoConfig').style.display = mode === 'simulado' ? 'flex' : 'none';
+
+    const pomo = loadJSON('study_pomo_config', DEFAULT_POMO);
+    const subEl = document.getElementById('timerSub');
+
+    if (mode === 'free') { seconds = 0; subEl.innerText = ''; }
+    else if (mode === 'pomo') { seconds = pomo.work * 60; subEl.innerText = `Ciclo ${pomoCycleCount + 1}`; }
+    else if (mode === 'break') {
+      const isLong = pomoCycleCount > 0 && pomoCycleCount % pomo.cyclesUntilLong === 0;
+      seconds = (isLong ? pomo.longBreak : pomo.shortBreak) * 60;
+      subEl.innerText = isLong ? 'Pausa longa — você merece' : 'Pausa curta';
+    } else if (mode === 'simulado') {
+      const mins = parseInt(document.getElementById('simuladoMinutes').value) || 180;
+      seconds = mins * 60;
+      subEl.innerText = 'Condições de prova';
+    }
+    sessionStartSeconds = seconds;
+    updateDisplay();
+  }
+
+  function setSimuladoPreset(mins) {
+    document.getElementById('simuladoMinutes').value = mins;
+    updateSimuladoFromInput();
+  }
+  function updateSimuladoFromInput() {
+    if (currentMode === 'simulado' && !isRunning) {
+      setMode('simulado', { target: document.querySelector('.mode-tabs:not(.small) .tab-btn.active') });
+    }
+  }
+
+  function updateDisplay() {
+    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').innerText = currentMode === 'free' || seconds >= 3600 ? `${h}:${m}:${s}` : `${m}:${s}`;
+  }
+
+  // ---------- Timer ----------
+  function toggleTimer() {
+    const btnText = document.getElementById('startText');
+    const playIcon = document.getElementById('playIcon');
+    const btn = document.getElementById('startBtn');
+
+    if (isRunning) {
+      clearInterval(timer); isRunning = false;
+      btnText.innerText = 'Continuar';
+      playIcon.setAttribute('data-lucide', 'play');
+      btn.style.backgroundColor = 'var(--primary)';
+      lucide.createIcons();
+    } else {
+      isRunning = true;
+      btnText.innerText = 'Pausar';
+      playIcon.setAttribute('data-lucide', 'pause');
+      btn.style.backgroundColor = '#eab308';
+      lucide.createIcons();
+
+      timer = setInterval(() => {
+        if (currentMode === 'free') seconds++; else seconds--;
+
+        if (seconds <= 0 && currentMode !== 'free') {
+          clearInterval(timer); isRunning = false;
+          playAlarm();
+
+          if (currentMode === 'pomo' || currentMode === 'simulado') {
+            const minutes = Math.floor(sessionStartSeconds / 60);
+            logSession(minutes);
+            if (currentMode === 'pomo') pomoCycleCount++;
+            alert(`Sessão concluída e salva!  (${minutes} min de ${currentFocus})`);
+          } else {
+            alert('Hora de voltar aos estudos! ');
+          }
+          resetTimer();
+          loadData();
+        }
+        updateDisplay();
+      }, 1000);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timer); isRunning = false;
+    document.getElementById('startText').innerText = 'Iniciar';
+    document.getElementById('startBtn').style.backgroundColor = 'var(--primary)';
+    document.getElementById('playIcon').setAttribute('data-lucide', 'play');
+    lucide.createIcons();
+    const activeTab = document.querySelector('.mode-tabs:not(.small) .tab-btn.active');
+    setMode(currentMode, { target: activeTab });
+  }
+
+  // ---------- Sessões ----------
+  function logSession(minutes) {
+    if (currentMode === 'break') { alert('Pausas não são computadas no histórico.'); return false; }
+    const subject = document.getElementById('subjectInput').value.trim() || 'Sessão de Foco';
+    if (minutes < 1) { alert('Estude ao menos 1 minuto para salvar!'); return false; }
+
+    const color = document.getElementById('subjectColor').value;
+    const now = new Date();
+    const dateISO = todayISO();
+    const dateStr = now.toLocaleDateString('pt-BR');
+    const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const note = document.getElementById('sessionNote').value.trim();
+
+    let history = loadJSON('study_sessions', []);
+    history.unshift({ id: Date.now(), subject, color, focus: currentFocus, minutes, dateStr, dateISO, timeStr, note });
+    saveJSON('study_sessions', history);
+
+    const colors = loadJSON('study_subject_colors', {});
+    colors[subject] = color;
+    saveJSON('study_subject_colors', colors);
+
+    updateStreak(dateISO);
+
+    const reviewSel = document.getElementById('reviewSchedule');
+    if (reviewSel && reviewSel.value !== '0') {
+      const days = parseInt(reviewSel.value);
+      let reviews = loadJSON('study_reviews', []);
+      reviews.push({ id: Date.now() + 1, subject, color, focus: currentFocus, dueISO: addDaysISO(dateISO, days), done: false });
+      saveJSON('study_reviews', reviews);
+      reviewSel.value = '0';
+    }
+
+    document.getElementById('subjectInput').value = '';
+    document.getElementById('sessionNote').value = '';
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    return true;
+  }
+
+  function updateStreak(dateISO) {
+    let lastISO = localStorage.getItem('last_study_date_iso');
+    let streak = parseInt(localStorage.getItem('study_streak')) || 0;
+    let best = parseInt(localStorage.getItem('study_best_streak')) || 0;
+
+    if (lastISO !== dateISO) {
+      if (lastISO) {
+        const diff = daysBetweenISO(lastISO, dateISO);
+        streak = diff === 1 ? streak + 1 : 1;
+      } else { streak = 1; }
+      localStorage.setItem('study_streak', streak);
+      localStorage.setItem('last_study_date_iso', dateISO);
+      localStorage.setItem('last_study_date', new Date().toLocaleDateString('pt-BR'));
+    }
+    if (streak > best) { best = streak; localStorage.setItem('study_best_streak', best); }
+  }
+
+  function saveSession() {
+    if (currentMode === 'break') return alert('Pausas não são computadas no histórico.');
+    let minutes;
+    if (currentMode === 'free') minutes = Math.floor(seconds / 60);
+    else minutes = Math.floor((sessionStartSeconds - seconds) / 60);
+    if (minutes < 1) return alert('Estude ao menos 1 minuto para salvar!');
+
+    const ok = logSession(minutes);
+    if (!ok) return;
+    playAlarm();
+    resetTimer();
+    loadData();
+  }
+
+  function deleteSession(id) {
+    if (!confirm('Excluir esta sessão do histórico?')) return;
+    let history = loadJSON('study_sessions', []);
+    saveJSON('study_sessions', history.filter(i => i.id !== id));
+    loadData();
+  }
+
+  // ---------- Matérias rápidas ----------
+  function renderChips() {
+    const wrap = document.getElementById('subjectChips');
+    wrap.innerHTML = SUBJECTS.map(s => `<button type="button" class="chip" data-subject="${s}" onclick="selectChip('${s}')">${s}</button>`).join('');
+  }
+  function selectChip(name) {
+    document.getElementById('subjectInput').value = name;
+    const colors = loadJSON('study_subject_colors', {});
+    const color = colors[name] || DEFAULT_SUBJECT_COLORS[name] || document.getElementById('subjectColor').value;
+    document.getElementById('subjectColor').value = color;
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.subject === name));
+    document.getElementById('subjectInput').focus();
+  }
+
+  // ---------- Contagem regressiva ----------
+  function renderExamBanner() {
+    const dates = loadJSON('study_exam_dates', {});
+    const key = currentFocus.toLowerCase();
+    const el = document.getElementById('examBanner');
+    const target = dates[key];
+    if (!target) {
+      el.innerHTML = `<div class="exam-banner-empty"> Defina a data do <b>${currentFocus}</b> para ver a contagem regressiva <input type="date" class="num-input" onchange="setExamDateQuick(this.value)"></div>`;
+      return;
+    }
+    const diff = daysBetweenISO(todayISO(), target);
+    let text;
+    if (diff > 1) text = `Faltam <strong>${diff}</strong> dias para o <strong>${currentFocus}</strong>`;
+    else if (diff === 1) text = `Falta <strong>1 dia</strong> para o <strong>${currentFocus}</strong>! `;
+    else if (diff === 0) text = ` É hoje! Boa prova de <strong>${currentFocus}</strong>!`;
+    else text = `A prova de ${currentFocus} já passou — hora de olhar os próximos passos`;
+    el.innerHTML = `<div class="exam-banner-active" title="Clique para alterar a data" onclick="editExamDate()">${text}</div>`;
+  }
+  function setExamDateQuick(val) {
+    if (!val) return;
+    const dates = loadJSON('study_exam_dates', {});
+    dates[currentFocus.toLowerCase()] = val;
+    saveJSON('study_exam_dates', dates);
+    renderExamBanner();
+  }
+  function editExamDate() {
+    const dates = loadJSON('study_exam_dates', {});
+    const key = currentFocus.toLowerCase();
+    const el = document.getElementById('examBanner');
+    el.innerHTML = `<div class="exam-banner-empty"> Nova data para ${currentFocus}: <input type="date" class="num-input" value="${dates[key] || ''}" onchange="setExamDateQuick(this.value)"></div>`;
+  }
+
+  // ---------- Revisão espaçada ----------
+  function renderReviewBanner() {
+    let reviews = loadJSON('study_reviews', []);
+    const today = todayISO();
+    const pending = reviews.filter(r => !r.done && r.dueISO <= today);
+    const el = document.getElementById('reviewBanner');
+    if (pending.length === 0) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = 'block';
+    el.innerHTML = `<div class="review-title"> Revisões pendentes</div>` + pending.map(r => `
+      <label class="review-item">
+        <input type="checkbox" onchange="completeReview(${r.id})">
+        <span style="border-left-color:${r.color}">${escapeHtml(r.subject)}</span>
+      </label>`).join('');
+  }
+  function completeReview(id) {
+    let reviews = loadJSON('study_reviews', []);
+    reviews = reviews.map(r => r.id === id ? { ...r, done: true } : r);
+    saveJSON('study_reviews', reviews);
+    renderReviewBanner();
+  }
+
+  // ---------- Metas ----------
+  function renderGoal() {
+    const goals = loadJSON('study_goals', DEFAULT_GOALS);
+    const history = loadJSON('study_sessions', []);
+    const today = todayISO();
+    const todayMins = history.filter(s => s.dateISO === today).reduce((a, c) => a + c.minutes, 0);
+    const pct = Math.min((todayMins / goals.daily) * 100, 100);
+    document.getElementById('goalText').innerText = `Meta de hoje: ${todayMins}/${goals.daily} min`;
+    document.getElementById('goalPercent').innerText = `${Math.round(pct)}%`;
+    const bar = document.getElementById('goalBar');
+    bar.style.width = `${pct}%`;
+    bar.style.background = pct >= 100 ? 'var(--success)' : 'var(--primary)';
+  }
+  function updatePomoConfig() {
+    const cfg = {
+      work: parseInt(document.getElementById('pomoWorkInput').value) || 25,
+      shortBreak: parseInt(document.getElementById('pomoShortBreakInput').value) || 5,
+      longBreak: parseInt(document.getElementById('pomoLongBreakInput').value) || 15,
+      cyclesUntilLong: parseInt(document.getElementById('pomoCyclesInput').value) || 4
+    };
+    saveJSON('study_pomo_config', cfg);
+    updateBreakLabel();
+    if ((currentMode === 'pomo' || currentMode === 'break') && !isRunning) {
+      setMode(currentMode, { target: document.querySelector('.mode-tabs:not(.small) .tab-btn.active') });
+    }
+  }
+  function updateGoals() {
+    const goals = {
+      daily: parseInt(document.getElementById('goalDailyInput').value) || 60,
+      weekly: parseInt(document.getElementById('goalWeeklyInput').value) || 300
+    };
+    saveJSON('study_goals', goals);
+    renderGoal();
+    renderStatGrid();
+  }
+
+  // ---------- Tarefas ----------
+  function addTodo() {
+    const text = document.getElementById('todoInput').value.trim();
+    if (!text) return;
+    let todos = loadJSON('study_todos', []);
+    todos.push({ id: Date.now(), text, done: false });
+    saveJSON('study_todos', todos);
+    document.getElementById('todoInput').value = '';
+    renderTodos();
+  }
+  function toggleTodo(id) {
+    let todos = loadJSON('study_todos', []);
+    todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
+    saveJSON('study_todos', todos);
+    renderTodos();
+  }
+  function deleteTodo(id) {
+    if (!confirm('Excluir esta tarefa?')) return;
+    let todos = loadJSON('study_todos', []);
+    saveJSON('study_todos', todos.filter(t => t.id !== id));
+    renderTodos();
+  }
+  function renderTodos() {
+    const list = document.getElementById('todoList');
+    const todos = loadJSON('study_todos', []);
+    if (todos.length === 0) { list.innerHTML = `<li class="todo-empty">Nenhuma tarefa por aqui ainda.</li>`; return; }
+    list.innerHTML = todos.map(t => `
+      <li class="todo-item ${t.done ? 'done' : ''}">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <input type="checkbox" class="todo-checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo(${t.id})" aria-label="Marcar tarefa como concluída">
+          <span class="todo-text">${escapeHtml(t.text)}</span>
+        </div>
+        <button class="btn-del" onclick="deleteTodo(${t.id})" aria-label="Excluir tarefa">
+          <i data-lucide="trash-2" size="14"></i>
+        </button>
+      </li>`).join('');
+    lucide.createIcons();
+  }
+
+  // ---------- Gráficos ----------
+  function initChart() {
+    const ctx = document.getElementById('studyChart').getContext('2d');
+    const labels = []; const dataHours = [];
+    const history = loadJSON('study_sessions', []);
+
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const iso = toISO(d);
+      const dayLabel = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+      labels.push(dayLabel.charAt(0).toUpperCase() + dayLabel.slice(1));
+      const dayTotal = history.filter(item => item.dateISO === iso).reduce((acc, curr) => acc + curr.minutes, 0);
+      dataHours.push(+(dayTotal / 60).toFixed(2));
+    }
+
+    const isDark = document.body.classList.contains('dark-mode');
+    const textColor = isDark ? '#a1a1aa' : '#64748b';
+    const gridColor = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)';
+    const barColor = getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#4f46e5';
+
+    if (myChart) myChart.destroy();
+
+    myChart = new Chart(ctx, {
+      type: 'bar',
+      data: { labels, datasets: [{ label: 'Horas', data: dataHours, backgroundColor: barColor, borderRadius: 4, barPercentage: 0.6 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { cornerRadius: 8 } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: gridColor, drawBorder: false }, ticks: { color: textColor, font: { size: 11, family: 'Plus Jakarta Sans' }, padding: 8 } },
+          x: { grid: { display: false, drawBorder: false }, ticks: { color: textColor, font: { size: 11, family: 'Plus Jakarta Sans' } } }
+        }
+      }
+    });
+  }
+
+  function setStatsPeriod(p, event) {
+    statsPeriod = p;
+    document.querySelectorAll('.mode-tabs.small .tab-btn').forEach(b => b.classList.remove('active'));
+    if (event) event.target.classList.add('active');
+    renderSubjectChart();
+  }
+
+  function renderSubjectChart() {
+    const history = loadJSON('study_sessions', []);
+    const today = todayISO();
+    let filtered = history;
+    if (statsPeriod === 'week') {
+      const cutoff = addDaysISO(today, -6);
+      filtered = history.filter(s => s.dateISO >= cutoff && s.dateISO <= today);
+    } else if (statsPeriod === 'month') {
+      const cutoff = addDaysISO(today, -29);
+      filtered = history.filter(s => s.dateISO >= cutoff && s.dateISO <= today);
+    }
+
+    const totals = {};
+    filtered.forEach(s => { totals[s.subject] = (totals[s.subject] || 0) + s.minutes; });
+    const colors = loadJSON('study_subject_colors', {});
+    const labels = Object.keys(totals);
+    const data = labels.map(l => totals[l]);
+    const bg = labels.map(l => colors[l] || DEFAULT_SUBJECT_COLORS[l] || '#94a3b8');
+
+    const canvas = document.getElementById('subjectChartCanvas');
+    const emptyEl = document.getElementById('subjectChartEmpty');
+
+    if (subjectChart) { subjectChart.destroy(); subjectChart = null; }
+    if (labels.length === 0) {
+      emptyEl.style.display = 'block';
+      canvas.style.display = 'none';
+      return;
+    }
+    emptyEl.style.display = 'none';
+    canvas.style.display = 'block';
+
+    const isDark = document.body.classList.contains('dark-mode');
+    const ctx = canvas.getContext('2d');
+    subjectChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: { labels, datasets: [{ data, backgroundColor: bg, borderWidth: 2, borderColor: isDark ? '#141415' : '#ffffff' }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: isDark ? '#a1a1aa' : '#64748b', boxWidth: 10, padding: 10, font: { size: 10.5, family: 'Plus Jakarta Sans' } } } }
+      }
+    });
+  }
+
+  function updateChartTheme() { if (myChart) initChart(); renderSubjectChart(); }
+
+  // ---------- Estatísticas resumo ----------
+  function renderStatGrid() {
+    const history = loadJSON('study_sessions', []);
+    const totalEnemMin = history.filter(s => s.focus === 'ENEM').reduce((a, c) => a + c.minutes, 0);
+    const totalPismMin = history.filter(s => s.focus === 'PISM').reduce((a, c) => a + c.minutes, 0);
+    const goals = loadJSON('study_goals', DEFAULT_GOALS);
+    const today = todayISO();
+    const weekCutoff = addDaysISO(today, -6);
+    const weekMin = history.filter(s => s.dateISO >= weekCutoff && s.dateISO <= today).reduce((a, c) => a + c.minutes, 0);
+
+    document.getElementById('statEnem').innerText = fmtHours(totalEnemMin);
+    document.getElementById('statPism').innerText = fmtHours(totalPismMin);
+    document.getElementById('statSessions').innerText = history.length;
+    document.getElementById('statWeekGoal').innerText = `${weekMin}/${goals.weekly}`;
+  }
+
+  // ---------- Frase do dia ----------
+  function renderQuote() {
+    const start = new Date(new Date().getFullYear(), 0, 0);
+    const diff = new Date() - start;
+    const dayOfYear = Math.floor(diff / 86400000);
+    document.getElementById('dailyQuote').innerText = `"${QUOTES[dayOfYear % QUOTES.length]}"`;
+  }
+
+  // ---------- Backup ----------
+  function exportBackup() {
+    const data = {};
+    BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; });
+    data._exportedAt = new Date().toISOString();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `backup_estudos_julia_${todayISO()}.json`;
+    a.click();
+  }
+  function triggerImport() { document.getElementById('importFileInput').click(); }
+  function importBackup(input) {
+    const file = input.files[0];
+    if (!file) return;
+    if (!confirm('Importar este backup vai SOBRESCREVER os dados atuais. Deseja continuar?')) { input.value = ''; return; }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        BACKUP_KEYS.forEach(k => { if (data[k] !== undefined) localStorage.setItem(k, data[k]); });
+        alert('Backup importado com sucesso! ');
+        loadData();
+      } catch (err) {
+        alert('Não foi possível ler este arquivo. Verifique se é um backup exportado por este app.');
+      }
+      input.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- Story ----------
+  function generateStory() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1920;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#0a0a0b';
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    const grad = ctx.createRadialGradient(540, 500, 100, 540, 500, 800);
+    grad.addColorStop(0, 'rgba(79, 70, 229, 0.15)');
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    ctx.textAlign = 'center';
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 65px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('DIÁRIO DE ESTUDOS', 540, 450);
+
+    const history = loadJSON('study_sessions', []);
+    const today = todayISO();
+    const todayMins = history.filter(i => i.dateISO === today).reduce((a, c) => a + c.minutes, 0);
+
+    ctx.font = '800 180px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#6366f1';
+    ctx.fillText(todayMins >= 60 ? `${(todayMins / 60).toFixed(1)}h` : `${todayMins}m`, 540, 750);
+
+    ctx.font = '500 50px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('concluídos hoje', 540, 850);
+
+    const streak = localStorage.getItem('study_streak') || 0;
+    ctx.fillStyle = '#1e1e20';
+    ctx.roundRect(340, 1050, 400, 120, 60);
+    ctx.fill();
+
+    ctx.font = '700 55px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillText(` ${streak} Dias Seguidos`, 540, 1130);
+
+    ctx.font = '600 42px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#6366f1';
+    ctx.fillText(`Foco: ${currentFocus}`, 540, 1230);
+
+    ctx.font = '500 40px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('ESTUDOS JULIA', 540, 1750);
+
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `story_estudos_${today}.png`;
+    a.click();
+  }
+
+  // ---------- Carregamento geral ----------
+  function loadData() {
+    migrateData();
+
+    if (localStorage.getItem('study_theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+      document.getElementById('themeIcon').setAttribute('data-lucide', 'sun');
+      lucide.createIcons();
+    }
+
+    setFocus(localStorage.getItem('study_focus') || 'ENEM');
+
+    selectedSound = localStorage.getItem('study_sound') || 'suave';
+    document.getElementById('soundSelect').value = selectedSound;
+
+    const pomo = loadJSON('study_pomo_config', DEFAULT_POMO);
+    document.getElementById('pomoWorkInput').value = pomo.work;
+    document.getElementById('pomoShortBreakInput').value = pomo.shortBreak;
+    document.getElementById('pomoLongBreakInput').value = pomo.longBreak;
+    document.getElementById('pomoCyclesInput').value = pomo.cyclesUntilLong;
+    updateBreakLabel();
+
+    const goals = loadJSON('study_goals', DEFAULT_GOALS);
+    document.getElementById('goalDailyInput').value = goals.daily;
+    document.getElementById('goalWeeklyInput').value = goals.weekly;
+
+    const history = loadJSON('study_sessions', []);
+    const totalMins = history.reduce((acc, curr) => acc + curr.minutes, 0);
+    const level = Math.floor(totalMins / 120) + 1;
+    const xpPercent = Math.min(((totalMins % 120) / 120) * 100, 100);
+    const ranks = ['Calouro', 'Aprendiz', 'Focado', 'Veterano', 'Mestre', 'Lenda'];
+
+    document.getElementById('levelDisplay').innerText = `Nível ${level}`;
+    document.getElementById('levelTitle').innerText = ranks[Math.min(Math.floor((level - 1) / 3), 5)];
+    document.getElementById('xpBar').style.width = `${xpPercent}%`;
+    document.getElementById('streakDisplay').innerText = `${localStorage.getItem('study_streak') || 0}`;
+    document.getElementById('streakBest').innerText = `Recorde: ${localStorage.getItem('study_best_streak') || 0}`;
+
+    if (history.length === 0) {
+      document.getElementById('historyList').innerHTML = `<li class="empty-state">Nenhuma sessão registrada ainda. Bora começar? </li>`;
+    } else {
+      document.getElementById('historyList').innerHTML = history.slice(0, 12).map(i => `
+        <li class="history-item" style="border-left-color: ${i.color || 'var(--primary)'}">
+          <div>
+            <div class="h-title">${escapeHtml(i.subject)} <span class="badge badge-${i.focus === 'PISM' ? 'pism' : 'enem'}">${i.focus}</span></div>
+            <div class="h-details">
+              <i data-lucide="clock" size="12"></i> ${i.minutes} min • ${i.dateStr} às ${i.timeStr}
+            </div>
+            ${i.note ? `<div class="h-note"> ${escapeHtml(i.note)}</div>` : ''}
+          </div>
+          <button class="btn-del" onclick="deleteSession(${i.id})" aria-label="Excluir sessão">
+            <i data-lucide="trash-2" size="16"></i>
+          </button>
+        </li>`).join('');
+    }
+
+    renderChips();
+    renderQuote();
+    renderReviewBanner();
+    renderGoal();
+    renderStatGrid();
+    renderTodos();
+    updateDisplay();
+    initChart();
+    renderSubjectChart();
+    lucide.createIcons();
+  }
+
+  document.getElementById('subjectInput').addEventListener('input', function () {
+    const val = this.value.trim();
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.subject.toLowerCase() === val.toLowerCase()));
+    const colors = loadJSON('study_subject_colors', {});
+    const match = SUBJECTS.find(s => s.toLowerCase() === val.toLowerCase());
+    if (match) {
+      const color = colors[match] || DEFAULT_SUBJECT_COLORS[match];
+      if (color) document.getElementById('subjectColor').value = color;
+    }
+  });
+
+  window.onload = loadData;
+
+
+/* ===== Central de Estudos Pro: dados, questões, desempenho e gamificação ===== */
+const PRO_QUESTIONS = [
+{id:1,exam:'ENEM',subject:'Matemática',topic:'Porcentagem',difficulty:'Fácil',text:'Uma loja oferece 20% de desconto em um produto de R$ 250. Qual é o preço final?',options:['R$ 180','R$ 190','R$ 200','R$ 210','R$ 220'],answer:2,explanation:'20% de R$ 250 = R$ 50. Logo, 250 - 50 = R$ 200.'},
+{id:2,exam:'ENEM',subject:'Biologia',topic:'Ecologia',difficulty:'Médio',text:'Em uma cadeia alimentar, a energia disponível para os consumidores tende a diminuir a cada nível trófico porque parte da energia é dissipada principalmente como:',options:['luz','calor','DNA','oxigênio','água'],answer:1,explanation:'A respiração e o metabolismo dissipam parte da energia na forma de calor.'},
+{id:3,exam:'PISM',subject:'História',topic:'Brasil República',difficulty:'Médio',text:'A Constituição brasileira de 1988 ficou conhecida como Constituição Cidadã principalmente por:',options:['restaurar a monarquia','ampliar direitos e garantias sociais e individuais','abolir eleições','instituir o Estado Novo','eliminar o federalismo'],answer:1,explanation:'A Constituição de 1988 consolidou direitos civis, políticos e sociais após a ditadura militar.'},
+{id:4,exam:'PISM',subject:'Física',topic:'Cinemática',difficulty:'Fácil',text:'Um carro percorre 120 km em 2 horas, mantendo velocidade média constante. Qual é sua velocidade média?',options:['40 km/h','50 km/h','60 km/h','70 km/h','80 km/h'],answer:2,explanation:'v = distância/tempo = 120/2 = 60 km/h.'},
+{id:5,exam:'ENEM',subject:'Química',topic:'Estequiometria',difficulty:'Difícil',text:'Em uma reação química balanceada, a relação entre as quantidades de reagentes e produtos é determinada pelos:',options:['coeficientes estequiométricos','números atômicos','elétrons livres','pontos de fusão','isótopos'],answer:0,explanation:'Os coeficientes da equação balanceada estabelecem as proporções molares da reação.'},
+{id:6,exam:'ENEM',subject:'Português',topic:'Interpretação',difficulty:'Médio',text:'Em um texto argumentativo, a tese corresponde principalmente:',options:['ao título','à opinião central defendida pelo autor','à conclusão obrigatoriamente','a uma citação','ao exemplo mais longo'],answer:1,explanation:'A tese é a ideia central que orienta a argumentação do texto.'},
+{id:7,exam:'PISM',subject:'Geografia',topic:'Urbanização',difficulty:'Médio',text:'O crescimento acelerado das cidades sem planejamento adequado pode favorecer:',options:['redução da demanda por transporte','problemas de mobilidade e infraestrutura','fim da desigualdade','redução automática da poluição','desaparecimento das periferias'],answer:1,explanation:'Urbanização sem planejamento pode pressionar mobilidade, saneamento, habitação e serviços públicos.'},
+{id:8,exam:'ENEM',subject:'Filosofia',topic:'Ética',difficulty:'Difícil',text:'Uma reflexão ética procura, entre outras coisas, discutir:',options:['somente fatos naturais','critérios para avaliar ações e valores','apenas cálculos matemáticos','leis da física','classificação biológica'],answer:1,explanation:'A ética investiga valores, princípios e critérios usados para avaliar ações humanas.'},
+{id:9,exam:'PISM',subject:'Sociologia',topic:'Cultura',difficulty:'Fácil',text:'Cultura pode ser entendida, em sentido sociológico, como:',options:['apenas manifestações artísticas','conjunto de práticas, valores, símbolos e significados compartilhados','característica exclusivamente biológica','sinônimo de genética','algo imutável'],answer:1,explanation:'A cultura envolve práticas, símbolos, valores e significados aprendidos socialmente.'},
+{id:10,exam:'ENEM',subject:'Redação',topic:'Argumentação',difficulty:'Médio',text:'Em uma redação argumentativa, um repertório sociocultural é mais eficiente quando:',options:['é usado sem relação com o tema','substitui completamente a argumentação','é pertinente e articulado à ideia defendida','aparece apenas no título','é sempre uma citação famosa'],answer:2,explanation:'Repertório deve ser pertinente ao tema e integrado à argumentação, não apenas decorativo.'},
+{id:11,exam:'PISM',subject:'Matemática',topic:'Funções',difficulty:'Difícil',text:'Se f(x)=2x+3, qual é o valor de f(4)?',options:['7','8','10','11','12'],answer:3,explanation:'f(4)=2·4+3=11.'},
+{id:12,exam:'ENEM',subject:'Química',topic:'pH',difficulty:'Médio',text:'Uma solução com pH 3 é, em relação a uma solução de pH 5:',options:['100 vezes menos ácida','10 vezes mais ácida','100 vezes mais ácida','2 vezes mais ácida','igual'],answer:2,explanation:'Cada unidade de pH representa fator 10. A diferença de 2 unidades corresponde a 10² = 100.'},
+{id:13,exam:'PISM',subject:'Biologia',topic:'Genética',difficulty:'Médio',text:'Em um cruzamento Aa x Aa, considerando dominância completa, a proporção esperada de descendentes aa é:',options:['0%','25%','50%','75%','100%'],answer:1,explanation:'O cruzamento gera AA, Aa, Aa e aa; portanto, 1/4 = 25%.'},
+{id:14,exam:'ENEM',subject:'Física',topic:'Energia',difficulty:'Médio',text:'A energia cinética de um corpo depende diretamente de sua:',options:['massa e velocidade ao quadrado','altura apenas','temperatura apenas','cor','pressão'],answer:0,explanation:'Ec = mv²/2.'},
+{id:15,exam:'PISM',subject:'História',topic:'Revolução Industrial',difficulty:'Difícil',text:'Uma consequência social marcante da industrialização foi:',options:['desaparecimento do trabalho assalariado','formação e expansão do proletariado urbano','fim das cidades','redução do comércio','retorno ao feudalismo'],answer:1,explanation:'A industrialização ampliou o trabalho fabril e a formação de uma classe trabalhadora urbana.'},
+{id:16,exam:'ENEM',subject:'Geografia',topic:'Globalização',difficulty:'Médio',text:'A globalização contemporânea é marcada, entre outros fatores, por:',options:['isolamento econômico','intensificação de fluxos de capitais, informações e mercadorias','fim da tecnologia digital','redução das redes de transporte','desaparecimento das multinacionais'],answer:1,explanation:'A globalização intensifica conexões econômicas, tecnológicas, culturais e informacionais.'},
+{id:17,exam:'PISM',subject:'Português',topic:'Coesão',difficulty:'Difícil',text:'Elementos de coesão em um texto contribuem principalmente para:',options:['desconectar ideias','estabelecer relações entre partes do texto','eliminar argumentos','substituir o tema','reduzir o vocabulário'],answer:1,explanation:'Conectivos e outros mecanismos coesivos ajudam a ligar ideias e organizar o texto.'},
+{id:18,exam:'ENEM',subject:'Matemática',topic:'Probabilidade',difficulty:'Médio',text:'Ao lançar uma moeda equilibrada uma vez, a probabilidade de obter cara é:',options:['0%','25%','50%','75%','100%'],answer:2,explanation:'Há dois resultados equiprováveis; um deles é cara: 1/2 = 50%.'},
+{id:19,exam:'PISM',subject:'Filosofia',topic:'Política',difficulty:'Médio',text:'A ideia de contrato social está associada a reflexões sobre:',options:['origem e legitimidade do poder político','estrutura do átomo','classificação de espécies','movimento uniforme','fotossíntese'],answer:0,explanation:'Teorias do contrato social discutem a formação da ordem política e a legitimidade do poder.'},
+{id:20,exam:'ENEM',subject:'Sociologia',topic:'Desigualdade',difficulty:'Difícil',text:'A desigualdade social pode ser analisada sociologicamente considerando:',options:['somente diferenças naturais','distribuição de recursos, oportunidades e posições sociais','apenas preferências individuais','somente clima','apenas genética'],answer:1,explanation:'A sociologia analisa estruturas e relações sociais que influenciam recursos, oportunidades e posições.'}
+];
+
+let currentQuestion=null, quizState=null;
+const PRO_SUBJECTS=['Matemática','Português','Redação','Física','Química','Biologia','História','Geografia','Inglês','Filosofia','Sociologia'];
+const PRO_MESSAGES=['Eu acredito em você. ️','Mais um passo hoje e você fica mais perto do seu objetivo.','Não precisa ser perfeito. Só precisa continuar.','Orgulho de cada sessão que você conclui. ️','Você consegue. Um bloco de foco por vez.'];
+function proLoad(k,f){return loadJSON(k,f)} function proSave(k,v){saveJSON(k,v)}
+function openFeature(id){const el=document.getElementById(id); if(!el.open)el.open=true; el.scrollIntoView({behavior:'smooth',block:'start'})}
+function initPro(){
+ const subj=document.getElementById('qSubject'); PRO_SUBJECTS.forEach(s=>subj.insertAdjacentHTML('beforeend',`<option>${s}</option>`));
+ updateTopicFilter(); ['qExam','qSubject','qDifficulty','qTopic'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{updateTopicFilter();nextQuestion()}));
+ const essay=document.getElementById('essayText'); essay.value=localStorage.getItem('study_essay_draft')||''; essay.addEventListener('input',()=>{localStorage.setItem('study_essay_draft',essay.value);renderEssayMetrics()});
+ document.getElementById('essayTitle').value=localStorage.getItem('study_essay_title')||''; renderEssayMetrics(); renderQuestionStats(); renderStudyPlan(); renderPerformance(); renderCalendar(); renderAchievements(); renderMessages(); renderPreExam(); nextQuestion();
+}
+function updateTopicFilter(){const sel=document.getElementById('qTopic');const old=sel.value;const subj=document.getElementById('qSubject').value;const ex=document.getElementById('qExam').value;const topics=[...new Set(PRO_QUESTIONS.filter(q=>(subj==='TODOS'||q.subject===subj)&&(ex==='TODOS'||q.exam===ex)).map(q=>q.topic))].sort();sel.innerHTML='<option value="TODOS">Todos os assuntos</option>'+topics.map(t=>`<option>${t}</option>`).join('');if(topics.includes(old))sel.value=old}
+function filteredQuestions(){const ex=document.getElementById('qExam').value,s=document.getElementById('qSubject').value,d=document.getElementById('qDifficulty').value,t=document.getElementById('qTopic').value;return PRO_QUESTIONS.filter(q=>(ex==='TODOS'||q.exam===ex)&&(s==='TODOS'||q.subject===s)&&(d==='TODOS'||q.difficulty===d)&&(t==='TODOS'||q.topic===t))}
+function nextQuestion(){const arr=filteredQuestions();if(!arr.length)return;currentQuestion=arr[Math.floor(Math.random()*arr.length)];renderQuestion()}
+function renderQuestion(){const q=currentQuestion;if(!q)return;document.getElementById('questionCounter').innerText=`${filteredQuestions().length} disponíveis`;document.getElementById('questionBox').innerHTML=`<div class="question-meta"><span class="qbadge">${q.exam}</span><span class="qbadge">${q.subject}</span><span class="qbadge">${q.topic}</span><span class="qbadge">${q.difficulty}</span></div><div class="question-title">${q.text}</div>${q.options.map((o,i)=>`<button class="option" onclick="answerQuestion(${q.id},${i},this)">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}<div id="qFeedback"></div>`}
+function answerQuestion(id,index,btn){const q=PRO_QUESTIONS.find(x=>x.id===id);if(!q||document.querySelector('#qFeedback').dataset.done==='1')return;const stats=proLoad('study_question_stats',{});const k=String(id);stats[k]=stats[k]||{attempts:0,correct:0,last:null};stats[k].attempts++;stats[k].last=todayISO();const ok=index===q.answer;if(ok)stats[k].correct++;proSave('study_question_stats',stats);document.querySelectorAll('.option').forEach((b,i)=>{b.disabled=true;if(i===q.answer)b.classList.add('correct');if(i===index&&!ok)b.classList.add('wrong')});const fb=document.getElementById('qFeedback');fb.dataset.done='1';fb.innerHTML=`<div class="explanation"><b>${ok?' Correto! +10 XP':' Ainda não. Reforce este assunto.'}</b><br>${q.explanation}</div>`;if(ok)addXP(10);else addWeakTopic(q);renderQuestionStats();renderPerformance();renderStudyPlan();renderAchievements();}
+function renderQuestionStats(){const st=proLoad('study_question_stats',{}),vals=Object.values(st),total=vals.reduce((a,x)=>a+x.attempts,0),correct=vals.reduce((a,x)=>a+x.correct,0);document.getElementById('qCorrect').innerText=correct;document.getElementById('qTotal').innerText=total;document.getElementById('qRate').innerText=total?Math.round(correct/total*100)+'%':'0%'}
+function addWeakTopic(q){let w=proLoad('study_weak_topics',{});w[q.topic]=(w[q.topic]||0)+1;proSave('study_weak_topics',w)}
+function questionPerformanceBySubject(){const st=proLoad('study_question_stats',{}),out={};PRO_QUESTIONS.forEach(q=>{const x=st[q.id]||st[String(q.id)];if(!x)return;out[q.subject]=out[q.subject]||{a:0,c:0};out[q.subject].a+=x.attempts;out[q.subject].c+=x.correct});return out}
+function renderPerformance(){const st=proLoad('study_question_stats',{}),vals=Object.values(st),total=vals.reduce((a,x)=>a+x.attempts,0),correct=vals.reduce((a,x)=>a+x.correct,0),hist=proLoad('study_sessions',[]),mins=hist.reduce((a,x)=>a+(x.minutes||0),0);document.getElementById('perfQuestions').innerText=total;document.getElementById('perfRate').innerText=total?Math.round(correct/total*100)+'%':'0%';document.getElementById('perfHours').innerText=fmtHours(mins);const perf=questionPerformanceBySubject();document.getElementById('subjectPerformance').innerHTML=Object.keys(perf).length?Object.entries(perf).sort((a,b)=>(a[1].c/a[1].a)-(b[1].c/b[1].a)).map(([s,x])=>{const p=Math.round(x.c/x.a*100);return `<div class="data-row"><span>${s}<div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div></span><b>${p}%</b></div>`}).join(''):'<div class="empty-state">Responda algumas questões para gerar seu mapa de desempenho.</div>';const weak=proLoad('study_weak_topics',{});document.getElementById('weakTopics').innerHTML=Object.keys(weak).length?Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,n])=>`<div class="data-row"><span> ${t}</span><span class="muted">${n} erro(s)</span></div>`).join(''):'<div class="empty-state">Nenhum ponto fraco detectado ainda. Continue praticando.</div>'}
+function generateStudyPlan(){const perf=questionPerformanceBySubject();const weak=proLoad('study_weak_topics',{});const hist=proLoad('study_sessions',[]);const rec=PRO_SUBJECTS.map(s=>{const p=perf[s];const rate=p?p.c/p.a:.5;const mins=hist.filter(x=>x.subject===s).reduce((a,x)=>a+x.minutes,0);const weakness=(1-rate)*100;return{s,score:weakness*2+(mins?0:20)}}).sort((a,b)=>b.score-a.score).slice(0,4);document.getElementById('studyPlanList').innerHTML=rec.map((x,i)=>`<div class="data-row"><span><b>${i+1}. ${x.s}</b><br><span class="muted">${i===0?'Prioridade alta':i===1?'Reforço':'Manutenção'} · ${25+i*10} min</span></span><button class="mini-btn" onclick="selectPlanSubject('${x.s}')">Estudar</button></div>`).join('');document.getElementById('todayRecommendation').innerText=rec.length?`Hoje, priorize ${rec[0].s}. O plano considera desempenho, erros registrados e matérias ainda pouco estudadas.`:'Registre algumas sessões e responda questões para personalizar o plano.'}
+function selectPlanSubject(s){document.getElementById('subjectInput').value=s;document.getElementById('subjectInput').dispatchEvent(new Event('input'));document.getElementById('subjectInput').scrollIntoView({behavior:'smooth'})}
+function renderStudyPlan(){generateStudyPlan()}
+function startQuizMode(n){quizState={remaining:n,correct:0,total:n,ids:shuffle(PRO_QUESTIONS).slice(0,n).map(q=>q.id),index:0};document.getElementById('quizModeStatus').style.display='flex';document.getElementById('quizModeStatus').innerHTML='<b>Simulado iniciado</b><span>0/'+n+' respondidas</span>';openFeature('questoesSection');nextQuizQuestion()}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function nextQuizQuestion(){if(!quizState)return;if(quizState.index>=quizState.ids.length){finishQuiz();return}currentQuestion=PRO_QUESTIONS.find(q=>q.id===quizState.ids[quizState.index]);document.getElementById('qExam').value='TODOS';document.getElementById('qSubject').value='TODOS';document.getElementById('qDifficulty').value='TODOS';updateTopicFilter();renderQuestion();const box=document.getElementById('questionBox');box.insertAdjacentHTML('afterbegin','<div class="qbadge" style="margin-bottom:8px">SIMULADO · '+(quizState.index+1)+'/'+quizState.total+'</div>');}
+function finishQuiz(){const pct=Math.round(quizState.correct/quizState.total*100);addXP(quizState.total*5);document.getElementById('quizModeStatus').innerHTML=`<b> Simulado finalizado</b><span>${quizState.correct}/${quizState.total} · ${pct}%</span>`;alert(`Simulado concluído! ${quizState.correct}/${quizState.total} (${pct}%).`);quizState=null;renderAchievements();}
+// Hook de resposta para modo simulado
+const _answerQuestion=answerQuestion;answerQuestion=function(id,index,btn){const q=PRO_QUESTIONS.find(x=>x.id===id);const before=quizState?quizState.index:null;_answerQuestion(id,index,btn);if(quizState&&before===quizState.index){if(index===q.answer)quizState.correct++;quizState.index++;setTimeout(nextQuizQuestion,350)}};
+function renderEssayMetrics(){const t=document.getElementById('essayText').value;document.getElementById('wordCount').innerText=t.trim()?t.trim().split(/\s+/).length:0;document.getElementById('essayChars').innerText=t.length;document.getElementById('essayCount').innerText=proLoad('study_essays',[]).length}
+function saveEssay(){const title=document.getElementById('essayTitle').value.trim()||'Redação sem título',text=document.getElementById('essayText').value.trim();if(!text)return alert('Escreva sua redação antes de salvar.');let a=proLoad('study_essays',[]);a.unshift({id:Date.now(),title,text,words:text.split(/\s+/).length,dateISO:todayISO()});proSave('study_essays',a);localStorage.setItem('study_essay_draft','');document.getElementById('essayText').value='';renderEssayMetrics();renderEssayHistory();addXP(30);alert('Redação salva! +30 XP');}
+function renderEssayHistory(){const a=proLoad('study_essays',[]);document.getElementById('essayHistory').innerHTML=a.length?a.slice(0,8).map(x=>`<div class="data-row"><span><b>${escapeHtml(x.title)}</b><br><span class="muted">${x.words} palavras · ${x.dateISO}</span></span></div>`).join(''):'<div class="empty-state">Nenhuma redação salva ainda.</div>'}
+function renderCalendar(){const wrap=document.getElementById('studyCalendar');const hist=proLoad('study_sessions',[]);const map={};hist.forEach(x=>map[x.dateISO]=(map[x.dateISO]||0)+x.minutes);const now=new Date();const y=now.getFullYear(),m=now.getMonth();const first=new Date(y,m,1).getDay();const days=new Date(y,m+1,0).getDate();wrap.innerHTML=['D','S','T','Q','Q','S','S'].map(d=>`<div class="cal-head">${d}</div>`).join('');for(let i=0;i<first;i++)wrap.innerHTML+='<div></div>';for(let d=1;d<=days;d++){const iso=toISO(new Date(y,m,d));const cls=map[iso]?'study':(iso<todayISO()?'missed':'');wrap.innerHTML+=`<div class="cal-day ${cls}"><b>${d}</b><br>${map[iso]?fmtHours(map[iso]):''}</div>`}}
+function addXP(n){const cur=Number(localStorage.getItem('study_xp')||0)+n;localStorage.setItem('study_xp',cur);renderAchievements()}
+function renderAchievements(){const hist=proLoad('study_sessions',[]),qst=proLoad('study_question_stats',{}),qTotal=Object.values(qst).reduce((a,x)=>a+x.attempts,0),ess=proLoad('study_essays',[]),mins=hist.reduce((a,x)=>a+x.minutes,0),streak=Number(localStorage.getItem('study_best_streak')||0);const defs=[['⏱️','Primeiro foco','Concluir 1 sessão',hist.length>=1],['','Uma semana','7 dias de sequência',streak>=7],['','100 questões','Responder 100 questões',qTotal>=100],['️','Autor','Salvar 5 redações',ess.length>=5],['','10 horas','Estudar 10 horas',mins>=600],['','Especialista','Atingir 80% em 30 questões',qTotal>=30&&Object.values(qst).reduce((a,x)=>a+x.correct,0)/qTotal>=.8]];document.getElementById('achievementList').innerHTML=defs.map(d=>`<div class="data-row achievement ${d[3]?'':'locked'}"><span><span class="achievement-icon">${d[0]}</span> <b>${d[1]}</b><br><span class="muted">${d[2]}</span></span><b>${d[3]?'':''}</b></div>`).join('')}
+function renderMessages(){let msgs=proLoad('study_custom_messages',[]);document.getElementById('loveMessage').innerText=msgs.length?msgs[Math.floor(Math.random()*msgs.length)]:PRO_MESSAGES[Math.floor(Math.random()*PRO_MESSAGES.length)];document.getElementById('customMessageList').innerHTML=msgs.map((m,i)=>`<div class="data-row"><span>️ ${escapeHtml(m)}</span><button class="mini-btn" onclick="removeCustomMessage(${i})">×</button></div>`).join('')}
+function addCustomMessage(){const el=document.getElementById('customMessage'),v=el.value.trim();if(!v)return;let a=proLoad('study_custom_messages',[]);a.push(v);proSave('study_custom_messages',a);el.value='';renderMessages()}
+function removeCustomMessage(i){let a=proLoad('study_custom_messages',[]);a.splice(i,1);proSave('study_custom_messages',a);renderMessages()}
+function renderPreExam(){const dates=proLoad('study_exam_dates',{}),focus=currentFocus.toLowerCase(),target=dates[focus];if(!target){document.getElementById('preExamSummary').innerText='Defina a data do ENEM/PISM no contador acima para ativar o modo pré-prova.';return}const diff=daysBetweenISO(todayISO(),target);document.getElementById('preExamTitle').innerText=`${focus.toUpperCase()} · ${diff>=0?diff:'0'} dias restantes`;const perf=questionPerformanceBySubject();const priorities=PRO_SUBJECTS.map(s=>{const p=perf[s];return{s,rate:p?p.c/p.a:.5}}).sort((a,b)=>a.rate-b.rate).slice(0,4);document.getElementById('preExamSummary').innerText=diff>30?'Ainda há tempo para consolidar a base. Priorize seus pontos fracos sem abandonar revisões.':diff>7?'Entre na reta final: aumente questões e revisões dos assuntos mais fracos.':'Reta final: foque nos assuntos com menor desempenho e em simulados, sem tentar aprender tudo de uma vez.';document.getElementById('preExamPriorities').innerHTML=priorities.map((p,i)=>`<div class="data-row"><span><b>${i+1}. ${p.s}</b><br><span class="muted">${p.rate===.5?'Poucos dados':Math.round(p.rate*100)+'% de acerto'}</span></span><button class="mini-btn" onclick="selectPlanSubject('${p.s}')">Focar</button></div>`).join('')}
+// XP por sessão concluída sem alterar a lógica original
+const _logSession=logSession;logSession=function(minutes){const result=_logSession(minutes);if(result!==false)addXP(Math.max(5,minutes));renderPerformance();renderCalendar();renderAchievements();return result};
+// Re-render extras whenever the existing app refreshes
+const _loadData=loadData;loadData=function(){_loadData();renderQuestionStats();renderPerformance();renderStudyPlan();renderCalendar();renderAchievements();renderEssayHistory();renderPreExam()};
+const _setFocus=setFocus;setFocus=function(type){_setFocus(type);renderPreExam();renderStudyPlan()};
+
+// Inicialização segura após o código original
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initPro);else initPro();
+
+</script>
+
+</body>
+</html>
